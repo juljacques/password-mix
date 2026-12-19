@@ -45,6 +45,43 @@ struct RecipeDetailView: View {
         return ZStack(alignment: .bottom) {
           ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Site-name hint")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Text(recipe.hintText)
+                        .font(.body)
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                if !recipe.sites.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Sites that use this recipe")
+                            .font(.headline)
+                        ForEach(recipe.sites, id: \.self) { site in
+                            Button {
+                                siteName = recipe.siteHint.siteInput(for: site)
+                            } label: {
+                                HStack {
+                                    Text(site)
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    Text(recipe.siteHint.siteInput(for: site))
+                                        .font(.subheadline.monospaced())
+                                        .foregroundStyle(.secondary)
+                                }
+                                .frame(minHeight: 44)
+                            }
+                            .accessibilityHint("Fills the site name using this recipe’s hint")
+                        }
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Site name")
                         .font(.caption.weight(.semibold))

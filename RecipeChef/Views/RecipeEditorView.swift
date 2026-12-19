@@ -8,6 +8,10 @@ struct RecipeEditorView: View {
 
     @State private var name = ""
     @State private var note = ""
+    @State private var sites: [String] = []
+    @State private var newSite = ""
+    @State private var siteHint: SiteNameHint = .serviceName
+    @State private var customSiteHint = ""
     @State private var steps: [RecipeStep] = []
     @State private var siteName = "facebook"
     @State private var secretCode = ""
@@ -16,7 +20,16 @@ struct RecipeEditorView: View {
     @State private var showName = false
 
     private var draft: Recipe {
-        Recipe(id: recipe?.id ?? UUID(), name: name, note: note, steps: steps, createdAt: recipe?.createdAt ?? Date())
+        Recipe(
+            id: recipe?.id ?? UUID(),
+            name: name,
+            note: note,
+            steps: steps,
+            createdAt: recipe?.createdAt ?? Date(),
+            sites: sites,
+            siteHint: siteHint,
+            customSiteHint: customSiteHint
+        )
     }
 
     private var result: CookResult {
@@ -32,6 +45,7 @@ struct RecipeEditorView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     fields
+                    memoryCard
                     stepsCard
                     Button {
                         showBuilder = true
@@ -109,12 +123,67 @@ struct RecipeEditorView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
-            Text("Leave out www and .com. The secret code is used now and never stored.")
+            Text(draft.hintText)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Text("The secret code is used now and never stored.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
         .padding(16)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private var memoryCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Sites for this recipe")
+                .font(.headline)
+            Text("Write the services that use this recipe, so you can remember where it belongs.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Picker("Site-name hint", selection: $siteHint) {
+                ForEach(SiteNameHint.allCases) { hint in
+                    Text(hint.title).tag(hint)
+                }
+            }
+            if siteHint == .custom {
+                TextField("Your hint, such as first 5 letters", text: $customSiteHint)
+                    .textFieldStyle(.roundedBorder)
+            }
+            ForEach(Array(sites.enumerated()), id: \.offset) { index, site in
+                HStack {
+                    Text(site)
+                    Spacer()
+                    Button(role: .destructive) {
+                        sites.remove(at: index)
+                    } label: {
+                        Image(systemName: "minus.circle.fill")
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Remove \(site)")
+                }
+            }
+            HStack {
+                TextField("RBC, Facebook, Google", text: $newSite)
+                    .textInputAutocapitalization(.words)
+                    .accessibilityLabel("Site to remember")
+                Button("Add") { addSite() }
+                    .disabled(newSite.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .frame(minHeight: 44)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private func addSite() {
+        let site = newSite.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !site.isEmpty else { return }
+        if !sites.contains(where: { $0.caseInsensitiveCompare(site) == .orderedSame }) {
+            sites.append(site)
+        }
+        newSite = ""
     }
 
     private var stepsCard: some View {
@@ -166,6 +235,9 @@ struct RecipeEditorView: View {
         guard let recipe else { return }
         name = recipe.name
         note = recipe.note
+        sites = recipe.sites
+        siteHint = recipe.siteHint
+        customSiteHint = recipe.customSiteHint
         steps = recipe.steps
     }
 

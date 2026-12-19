@@ -1,28 +1,120 @@
 import Foundation
 
+enum SiteNameHint: String, Codable, CaseIterable, Identifiable {
+    case serviceName
+    case serviceURL
+    case firstFiveLetters
+    case custom
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .serviceName: return "Name of service"
+        case .serviceURL: return "URL of service"
+        case .firstFiveLetters: return "First 5 letters of service"
+        case .custom: return "Custom hint"
+        }
+    }
+
+    var prompt: String {
+        switch self {
+        case .serviceName: return "Type the name of the service, such as facebook or rbc."
+        case .serviceURL: return "Type the URL of the service, such as facebook.com."
+        case .firstFiveLetters: return "Type the first 5 letters of the service name."
+        case .custom: return "Use the site-name hint saved with this recipe."
+        }
+    }
+
+    func siteInput(for service: String) -> String {
+        let trimmed = service.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch self {
+        case .serviceName, .custom:
+            return trimmed
+        case .serviceURL:
+            let host = trimmed.lowercased()
+                .replacingOccurrences(of: "https://", with: "")
+                .replacingOccurrences(of: "http://", with: "")
+                .replacingOccurrences(of: "www.", with: "")
+            let hostOnly = host.split(separator: "/").first.map(String.init) ?? host
+            if hostOnly.contains(".") { return hostOnly }
+            let slug = hostOnly.filter { $0.isLetter || $0.isNumber }
+            return slug.isEmpty ? trimmed : slug + ".com"
+        case .firstFiveLetters:
+            let letters = trimmed.filter { $0.isLetter || $0.isNumber }
+            return String(letters.prefix(5)).lowercased()
+        }
+    }
+}
+
 struct Recipe: Identifiable, Codable, Equatable, Hashable {
     var id: UUID
     var name: String
     var note: String
     var steps: [RecipeStep]
     var createdAt: Date
+    var sites: [String]
+    var siteHint: SiteNameHint
+    var customSiteHint: String
 
     init(
         id: UUID = UUID(),
         name: String,
         note: String = "",
         steps: [RecipeStep],
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        sites: [String] = [],
+        siteHint: SiteNameHint = .serviceName,
+        customSiteHint: String = ""
     ) {
         self.id = id
         self.name = name
         self.note = note
         self.steps = steps
         self.createdAt = createdAt
+        self.sites = sites
+        self.siteHint = siteHint
+        self.customSiteHint = customSiteHint
     }
 
     var usesSecretCode: Bool {
         steps.contains { if case .secret = $0 { return true }; return false }
+    }
+
+    var hintText: String {
+        if siteHint == .custom {
+            let custom = customSiteHint.trimmingCharacters(in: .whitespacesAndNewlines)
+            return custom.isEmpty ? siteHint.prompt : custom
+        }
+        return siteHint.prompt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        note = try container.decodeIfPresent(String.self, forKey: .note) ?? ""
+        steps = try container.decode([RecipeStep].self, forKey: .steps)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        sites = try container.decodeIfPresent([String].self, forKey: .sites) ?? []
+        siteHint = try container.decodeIfPresent(SiteNameHint.self, forKey: .siteHint) ?? .serviceName
+        customSiteHint = try container.decodeIfPresent(String.self, forKey: .customSiteHint) ?? ""
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(note, forKey: .note)
+        try container.encode(steps, forKey: .steps)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(sites, forKey: .sites)
+        try container.encode(siteHint, forKey: .siteHint)
+        try container.encode(customSiteHint, forKey: .customSiteHint)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, note, steps, createdAt, sites, siteHint, customSiteHint
     }
 }
 

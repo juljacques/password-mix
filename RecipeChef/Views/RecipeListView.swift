@@ -20,6 +20,12 @@ struct RecipeListView: View {
                                     Text(recipe.steps.count == 1 ? "1 step" : "\(recipe.steps.count) steps")
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
+                                    if !recipe.sites.isEmpty {
+                                        Text(recipe.sites.joined(separator: ", "))
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(2)
+                                    }
                                 }
                                 .padding(.vertical, 4)
                             }

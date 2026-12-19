@@ -52,6 +52,13 @@ final class RecipeEngineTests: XCTestCase {
         XCTAssertEqual(Set(RecipeEngine.popularSites).count, 100)
     }
 
+    func testSiteHintsChooseWhatToType() {
+        XCTAssertEqual(SiteNameHint.serviceName.siteInput(for: "Facebook"), "Facebook")
+        XCTAssertEqual(SiteNameHint.firstFiveLetters.siteInput(for: "Facebook"), "faceb")
+        XCTAssertEqual(SiteNameHint.serviceURL.siteInput(for: "Facebook"), "facebook.com")
+        XCTAssertEqual(SiteNameHint.serviceURL.siteInput(for: "https://www.rbc.com/login"), "rbc.com")
+    }
+
     func testSecretIsRequiredForApproval() {
         let recipe = Recipe(name: "Sample", steps: [.secret, .characters("Aa1!")])
         let report = RecipeEngine.report(recipe: recipe, siteName: "facebook", secretCode: "")
