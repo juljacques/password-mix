@@ -12,28 +12,19 @@ struct RecipeListView: View {
                     empty
                 } else {
                     List {
-                        ForEach(store.recipes) { recipe in
-                            NavigationLink(value: recipe) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(recipe.name)
-                                        .font(.headline)
-                                    Text(recipe.steps.count == 1 ? "1 step" : "\(recipe.steps.count) steps")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                    if !recipe.sites.isEmpty {
-                                        Text(recipe.sites.joined(separator: ", "))
-                                            .font(.subheadline)
-                                            .foregroundStyle(.secondary)
-                                            .lineLimit(2)
-                                    }
+                        Section {
+                            ForEach(store.recipes) { recipe in
+                                NavigationLink(value: recipe) {
+                                    RecipeRow(recipe: recipe)
                                 }
-                                .padding(.vertical, 4)
                             }
-                        }
-                        .onDelete { offsets in
-                            for index in offsets {
-                                store.delete(store.recipes[index])
+                            .onDelete { offsets in
+                                for index in offsets {
+                                    store.delete(store.recipes[index])
+                                }
                             }
+                        } footer: {
+                            Text("Each recipe rebuilds a password from the site name. Passwords are not stored.")
                         }
                     }
                     .listStyle(.insetGrouped)
@@ -67,24 +58,48 @@ struct RecipeListView: View {
     }
 
     private var empty: some View {
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
             Spacer()
-            Image(systemName: "text.book.closed")
-                .font(.largeTitle)
-                .foregroundStyle(Color("AccentColor"))
-                .accessibilityHidden(true)
-            Text("No recipes yet")
-                .font(.title2.weight(.semibold))
-            Text("A recipe turns any site name into a password you can rebuild. The password itself is never saved.")
+            Text("Recipe Chef")
+                .font(.system(.largeTitle, design: .serif).weight(.semibold))
+            Text("Write one recipe. Use it to rebuild a different password for each site.")
                 .font(.body)
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 28)
             Button("Write a recipe") { composing = true }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
             Spacer()
         }
-        .frame(maxWidth: .infinity)
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct RecipeRow: View {
+    let recipe: Recipe
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "text.book.closed")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color("AccentColor"))
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(recipe.name)
+                    .font(.headline)
+                Text(recipe.siteHint.title)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                if !recipe.sites.isEmpty {
+                    Text(recipe.sites.joined(separator: "  ·  "))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

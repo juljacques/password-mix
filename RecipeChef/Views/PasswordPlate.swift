@@ -23,7 +23,7 @@ struct PasswordPlate: View {
             }
 
             passwordText
-                .font(.system(.title3, design: .monospaced).weight(.medium))
+                .font(.system(.title2, design: .monospaced).weight(.medium))
                 .foregroundStyle(.white)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
@@ -47,11 +47,13 @@ struct PasswordPlate: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { copied = false }
                 }
                 .disabled(result.password.isEmpty || result.secretMissing)
+                .opacity(result.password.isEmpty || result.secretMissing ? 0.45 : 1)
                 .frame(minWidth: 52, minHeight: 44)
             }
             .font(.subheadline.weight(.semibold))
             .buttonStyle(.borderless)
             .tint(.white)
+            .foregroundStyle(.white)
 
             Button(action: onReport) {
                 Text("100-site report  \(String(format: "%.2f", report.average)) / 4")

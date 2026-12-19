@@ -41,36 +41,33 @@ struct RecipeEditorView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    fields
-                    memoryCard
-                    stepsCard
-                    Button {
-                        showBuilder = true
-                    } label: {
-                        Label("Add step", systemImage: "plus")
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .buttonStyle(.bordered)
-
-                    TextField("Add a note", text: $note, axis: .vertical)
-                        .textFieldStyle(.roundedBorder)
-                        .accessibilityLabel("Note")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                fields
+                memoryCard
+                stepsCard
+                Button {
+                    showBuilder = true
+                } label: {
+                    Label("Add step", systemImage: "plus")
+                        .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .padding(20)
-                .padding(.bottom, 196)
+                .buttonStyle(.bordered)
+
+                TextField("Add a note", text: $note, axis: .vertical)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("Note")
             }
-
-            VStack(spacing: 4) {
-                PasswordPlate(result: result, report: report, blurSecret: store.settings.blurSecretCode) {
-                    showReport = true
-                }
+            .padding(20)
+            .padding(.bottom, 280)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            PasswordPlate(result: result, report: report, blurSecret: store.settings.blurSecretCode) {
+                showReport = true
             }
             .padding(.horizontal, 16)
             .padding(.top, 10)
-            .padding(.bottom, 6)
+            .padding(.bottom, 8)
             .background(.bar)
         }
         .recipeScreen()
@@ -101,9 +98,7 @@ struct RecipeEditorView: View {
 
     private var fields: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Site name")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+            SectionLabel(text: "Try it")
             HStack {
                 TextField("facebook", text: $siteName)
                     .textInputAutocapitalization(.never)
@@ -119,9 +114,6 @@ struct RecipeEditorView: View {
                 }
                 .accessibilityLabel("Try another site name")
             }
-            Text("Secret code")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
             SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
             Text(draft.hintText)
                 .font(.footnote)
@@ -131,14 +123,13 @@ struct RecipeEditorView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 
     private var memoryCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Sites for this recipe")
-                .font(.headline)
-            Text("Write the services that use this recipe, so you can remember where it belongs.")
+            SectionLabel(text: "Sites")
+            Text("Remember which services use this recipe.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Picker("Site-name hint", selection: $siteHint) {
@@ -174,7 +165,7 @@ struct RecipeEditorView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 
     private func addSite() {
@@ -188,8 +179,7 @@ struct RecipeEditorView: View {
 
     private var stepsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Recipe steps")
-                .font(.headline)
+            SectionLabel(text: "Steps")
             if steps.isEmpty {
                 Text("Add a step. The sentence is the instruction you will follow later.")
                     .foregroundStyle(.secondary)
@@ -221,7 +211,7 @@ struct RecipeEditorView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 
     private func piecePreview(_ piece: PasswordPiece) -> String {

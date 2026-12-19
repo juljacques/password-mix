@@ -27,6 +27,7 @@ struct IntroView: View {
                 Spacer()
                 Text("Recipe Chef")
                     .font(.system(.largeTitle, design: .serif).weight(.semibold))
+                SectionLabel(text: "On this iPhone")
                 Text("Write a recipe once. Use the letters in each site name to rebuild a different password, without saving the password itself.")
                     .font(.body)
                     .foregroundStyle(.secondary)
