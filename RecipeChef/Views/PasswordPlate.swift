@@ -82,7 +82,7 @@ struct PasswordPlate: View {
 
     private var masked: String {
         result.pieces.map { piece in
-            piece.isSecret ? String(repeating: "•", count: max(piece.text.count, 1)) : piece.text
+            piece.isSecret ? String(repeating: "•", count: piece.text.count) : piece.text
         }.joined()
     }
 

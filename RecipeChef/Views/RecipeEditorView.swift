@@ -157,7 +157,7 @@ struct RecipeEditorView: View {
 
     private func piecePreview(_ piece: PasswordPiece) -> String {
         if piece.isSecret && store.settings.blurSecretCode {
-            return String(repeating: "•", count: max(piece.text.count, 1))
+            return String(repeating: "•", count: piece.text.count)
         }
         return piece.text
     }
