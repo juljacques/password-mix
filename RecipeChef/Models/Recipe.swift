@@ -1,24 +1,37 @@
 import Foundation
 
+struct RecipeFolder: Identifiable, Codable, Equatable, Hashable {
+    var id: UUID
+    var name: String
+
+    init(id: UUID = UUID(), name: String) {
+        self.id = id
+        self.name = name
+    }
+}
+
 struct Recipe: Identifiable, Codable, Equatable, Hashable {
     var id: UUID
     var name: String
     var note: String
     var steps: [RecipeStep]
     var createdAt: Date
+    var folderID: UUID?
 
     init(
         id: UUID = UUID(),
         name: String,
         note: String = "",
         steps: [RecipeStep],
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        folderID: UUID? = nil
     ) {
         self.id = id
         self.name = name
         self.note = note
         self.steps = steps
         self.createdAt = createdAt
+        self.folderID = folderID
     }
 
     var usesSecretCode: Bool {

@@ -4,29 +4,41 @@ struct RecipeListView: View {
     @EnvironmentObject private var store: RecipeStore
     @State private var showOptions = false
     @State private var composing = false
+    @State private var namingFolder = false
+    @State private var folderName = ""
 
     var body: some View {
         NavigationStack {
             Group {
-                if store.recipes.isEmpty {
+                if store.recipes.isEmpty && store.folders.isEmpty {
                     empty
                 } else {
                     List {
-                        ForEach(store.recipes) { recipe in
-                            NavigationLink(value: recipe) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(recipe.name)
-                                        .font(.headline)
-                                    Text(recipe.steps.count == 1 ? "1 step" : "\(recipe.steps.count) steps")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
+                        if !store.folders.isEmpty {
+                            Section("Folders") {
+                                ForEach(store.folders) { folder in
+                                    NavigationLink(value: folder) {
+                                        Label(folder.name, systemImage: "folder")
+                                    }
                                 }
-                                .padding(.vertical, 4)
+                                .onDelete { offsets in
+                                    for index in offsets {
+                                        store.deleteFolder(store.folders[index])
+                                    }
+                                }
                             }
                         }
-                        .onDelete { offsets in
-                            for index in offsets {
-                                store.delete(store.recipes[index])
+                        let loose = store.recipes(in: nil)
+                        if !loose.isEmpty {
+                            Section(store.folders.isEmpty ? "Recipes" : "Not in a folder") {
+                                ForEach(loose) { recipe in
+                                    recipeRow(recipe)
+                                }
+                                .onDelete { offsets in
+                                    for index in offsets {
+                                        store.delete(loose[index])
+                                    }
+                                }
                             }
                         }
                     }
@@ -37,6 +49,9 @@ struct RecipeListView: View {
             .navigationDestination(for: Recipe.self) { recipe in
                 RecipeDetailView(recipeID: recipe.id)
             }
+            .navigationDestination(for: RecipeFolder.self) { folder in
+                FolderView(folderID: folder.id)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Options", systemImage: "slider.horizontal.3") {
@@ -45,10 +60,13 @@ struct RecipeListView: View {
                     .accessibilityLabel("Options")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New recipe", systemImage: "plus") {
-                        composing = true
+                    Menu {
+                        Button("New recipe", systemImage: "plus") { composing = true }
+                        Button("New folder", systemImage: "folder.badge.plus") { namingFolder = true }
+                    } label: {
+                        Image(systemName: "plus")
                     }
-                    .accessibilityLabel("New recipe")
+                    .accessibilityLabel("Add")
                 }
             }
             .sheet(isPresented: $showOptions) {
@@ -56,6 +74,15 @@ struct RecipeListView: View {
             }
             .navigationDestination(isPresented: $composing) {
                 RecipeEditorView(recipe: nil)
+            }
+            .alert("New folder", isPresented: $namingFolder) {
+                TextField("Folder name", text: $folderName)
+                Button("Create") {
+                    let name = folderName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !name.isEmpty { _ = store.addFolder(named: name) }
+                    folderName = ""
+                }
+                Button("Cancel", role: .cancel) { folderName = "" }
             }
         }
     }
@@ -80,5 +107,59 @@ struct RecipeListView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+struct FolderView: View {
+    @EnvironmentObject private var store: RecipeStore
+    let folderID: UUID
+    @State private var composing = false
+
+    private var folder: RecipeFolder? {
+        store.folders.first { $0.id == folderID }
+    }
+
+    var body: some View {
+        let recipes = store.recipes(in: folderID)
+        Group {
+            if recipes.isEmpty {
+                ContentUnavailableView("No recipes in this folder", systemImage: "folder", description: Text("Add a recipe for the accounts that belong here."))
+            } else {
+                List {
+                    ForEach(recipes) { recipe in
+                        recipeRow(recipe)
+                    }
+                    .onDelete { offsets in
+                        for index in offsets {
+                            store.delete(recipes[index])
+                        }
+                    }
+                }
+                .listStyle(.insetGrouped)
+            }
+        }
+        .navigationTitle(folder?.name ?? "Folder")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("New recipe", systemImage: "plus") { composing = true }
+                    .accessibilityLabel("New recipe")
+            }
+        }
+        .navigationDestination(isPresented: $composing) {
+            RecipeEditorView(recipe: nil, folderID: folderID)
+        }
+    }
+}
+
+private func recipeRow(_ recipe: Recipe) -> some View {
+    NavigationLink(value: recipe) {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(recipe.name)
+                .font(.headline)
+            Text(recipe.steps.count == 1 ? "1 step" : "\(recipe.steps.count) steps")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
     }
 }

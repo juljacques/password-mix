@@ -5,6 +5,7 @@ struct RecipeEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
     let recipe: Recipe?
+    var folderID: UUID? = nil
 
     @State private var name = ""
     @State private var note = ""
@@ -16,7 +17,14 @@ struct RecipeEditorView: View {
     @State private var showName = false
 
     private var draft: Recipe {
-        Recipe(id: recipe?.id ?? UUID(), name: name, note: note, steps: steps, createdAt: recipe?.createdAt ?? Date())
+        Recipe(
+            id: recipe?.id ?? UUID(),
+            name: name,
+            note: note,
+            steps: steps,
+            createdAt: recipe?.createdAt ?? Date(),
+            folderID: recipe?.folderID ?? folderID
+        )
     }
 
     private var result: CookResult {
