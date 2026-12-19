@@ -9,14 +9,12 @@ struct AppSettings: Codable, Equatable {
     var hasSeenIntro: Bool = false
 }
 
-struct RecipeLibrary: Codable {
-    var folders: [RecipeFolder]
+private struct StoredLibrary: Codable {
     var recipes: [Recipe]
 }
 
 @MainActor
 final class RecipeStore: ObservableObject {
-    @Published private(set) var folders: [RecipeFolder] = []
     @Published private(set) var recipes: [Recipe] = []
     @Published var settings: AppSettings = AppSettings() {
         didSet { persistSettings() }
@@ -50,52 +48,23 @@ final class RecipeStore: ObservableObject {
 
     func deleteAllRecipes() {
         recipes = []
-        folders = []
         persistRecipes()
-    }
-
-    func addFolder(named name: String) -> RecipeFolder {
-        let folder = RecipeFolder(name: name)
-        folders.append(folder)
-        persistRecipes()
-        return folder
-    }
-
-    func deleteFolder(_ folder: RecipeFolder) {
-        folders.removeAll { $0.id == folder.id }
-        for index in recipes.indices where recipes[index].folderID == folder.id {
-            recipes[index].folderID = nil
-        }
-        persistRecipes()
-    }
-
-    func recipes(in folderID: UUID?) -> [Recipe] {
-        recipes.filter { $0.folderID == folderID }
     }
 
     func exportData() throws -> Data {
-        try JSONEncoder.pretty.encode(RecipeLibrary(folders: folders, recipes: recipes))
+        try JSONEncoder.pretty.encode(recipes)
     }
 
     func importData(_ data: Data) throws {
-        if let library = try? JSONDecoder.recipe.decode(RecipeLibrary.self, from: data) {
-            folders = library.folders
-            recipes = library.recipes
-        } else {
-            recipes = try JSONDecoder.recipe.decode([Recipe].self, from: data)
-            folders = []
-        }
+        recipes = try decodeRecipes(data)
         persistRecipes()
     }
 
     private func load() {
-        if let data = try? Data(contentsOf: recipesURL) {
-            if let library = try? JSONDecoder.recipe.decode(RecipeLibrary.self, from: data) {
-                folders = library.folders
-                recipes = library.recipes
-            } else if let decoded = try? JSONDecoder.recipe.decode([Recipe].self, from: data) {
-                recipes = decoded
-            }
+        if let data = try? Data(contentsOf: recipesURL),
+           let decoded = try? decodeRecipes(data) {
+            recipes = decoded
+            persistRecipes()
         }
         if let data = try? Data(contentsOf: settingsURL),
            let decoded = try? JSONDecoder.recipe.decode(AppSettings.self, from: data) {
@@ -104,8 +73,15 @@ final class RecipeStore: ObservableObject {
     }
 
     private func persistRecipes() {
-        guard let data = try? JSONEncoder.pretty.encode(RecipeLibrary(folders: folders, recipes: recipes)) else { return }
+        guard let data = try? JSONEncoder.pretty.encode(recipes) else { return }
         try? data.write(to: recipesURL, options: [.atomic])
+    }
+
+    private func decodeRecipes(_ data: Data) throws -> [Recipe] {
+        if let recipes = try? JSONDecoder.recipe.decode([Recipe].self, from: data) {
+            return recipes
+        }
+        return try JSONDecoder.recipe.decode(StoredLibrary.self, from: data).recipes
     }
 
     private func persistSettings() {
