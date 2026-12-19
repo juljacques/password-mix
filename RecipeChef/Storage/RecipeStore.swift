@@ -1,0 +1,97 @@
+import Foundation
+
+struct AppSettings: Codable, Equatable {
+    var requirePasscode: Bool = false
+    var autoLockMinutes: Int = 0
+    var selfDestructAttempts: Int = 0
+    var blurSecretCode: Bool = true
+    var keyboardLayout: KeyboardLayout = .qwerty
+    var hasSeenIntro: Bool = false
+}
+
+@MainActor
+final class RecipeStore: ObservableObject {
+    @Published private(set) var recipes: [Recipe] = []
+    @Published var settings: AppSettings = AppSettings() {
+        didSet { persistSettings() }
+    }
+
+    private let recipesURL: URL
+    private let settingsURL: URL
+
+    init(directory: URL? = nil) {
+        let folder = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("RecipeChef", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        recipesURL = folder.appendingPathComponent("recipes.json")
+        settingsURL = folder.appendingPathComponent("settings.json")
+        load()
+    }
+
+    func upsert(_ recipe: Recipe) {
+        if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
+            recipes[index] = recipe
+        } else {
+            recipes.insert(recipe, at: 0)
+        }
+        persistRecipes()
+    }
+
+    func delete(_ recipe: Recipe) {
+        recipes.removeAll { $0.id == recipe.id }
+        persistRecipes()
+    }
+
+    func deleteAllRecipes() {
+        recipes = []
+        persistRecipes()
+    }
+
+    func exportData() throws -> Data {
+        try JSONEncoder.pretty.encode(recipes)
+    }
+
+    func importData(_ data: Data) throws {
+        let imported = try JSONDecoder.recipe.decode([Recipe].self, from: data)
+        recipes = imported
+        persistRecipes()
+    }
+
+    private func load() {
+        if let data = try? Data(contentsOf: recipesURL),
+           let decoded = try? JSONDecoder.recipe.decode([Recipe].self, from: data) {
+            recipes = decoded
+        }
+        if let data = try? Data(contentsOf: settingsURL),
+           let decoded = try? JSONDecoder.recipe.decode(AppSettings.self, from: data) {
+            settings = decoded
+        }
+    }
+
+    private func persistRecipes() {
+        guard let data = try? JSONEncoder.pretty.encode(recipes) else { return }
+        try? data.write(to: recipesURL, options: [.atomic])
+    }
+
+    private func persistSettings() {
+        guard let data = try? JSONEncoder.pretty.encode(settings) else { return }
+        try? data.write(to: settingsURL, options: [.atomic])
+    }
+}
+
+private extension JSONEncoder {
+    static var pretty: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        return encoder
+    }
+}
+
+extension JSONDecoder {
+    static var recipe: JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }
+}
