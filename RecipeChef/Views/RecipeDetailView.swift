@@ -46,7 +46,7 @@ struct RecipeDetailView: View {
             VStack(alignment: .leading, spacing: 14) {
                 RecipeCard {
                     VStack(alignment: .leading, spacing: 8) {
-                        SectionLabel(text: "Site-name hint")
+                        SectionLabel(text: "Hint")
                         Text(recipe.hintText)
                             .font(.body)
                     }

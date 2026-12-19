@@ -132,7 +132,7 @@ struct RecipeEditorView: View {
             Text("Remember which services use this recipe.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            Picker("Site-name hint", selection: $siteHint) {
+            Picker("Hint", selection: $siteHint) {
                 ForEach(SiteNameHint.allCases) { hint in
                     Text(hint.title).tag(hint)
                 }
