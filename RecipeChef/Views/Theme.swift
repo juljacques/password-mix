@@ -1,10 +1,15 @@
 import SwiftUI
 
 enum Theme {
-    static let vault = Color("Vault")
-    static let plate = Color("Plate")
     static let paper = Color("Paper")
-    static let cardRadius: CGFloat = 20
+    static let fog = Color("Fog")
+    static let ink = Color("Ink")
+    static let graphite = Color("Graphite")
+    static let pewter = Color("Pewter")
+    static let mist = Color("Mist")
+    static let plate = Color("Plate")
+    static let ember = Color("AccentColor")
+    static let cardRadius: CGFloat = 12
 }
 
 struct PressableButtonStyle: ButtonStyle {
@@ -25,7 +30,7 @@ struct RecipeCard<Content: View>: View {
         content
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+            .cardSurface()
     }
 }
 
@@ -34,14 +39,28 @@ struct SectionLabel: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.caption.weight(.semibold))
-            .tracking(0.6)
-            .foregroundStyle(.secondary)
+            .font(.caption.weight(.medium))
+            .tracking(-0.1)
+            .foregroundStyle(Theme.pewter)
     }
 }
 
 extension View {
     func recipeScreen() -> some View {
-        background(Color(.systemGroupedBackground))
+        background(Theme.fog)
+    }
+
+    func cardSurface() -> some View {
+        background(Theme.paper, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+                    .stroke(Theme.mist, lineWidth: 1)
+            )
+    }
+
+    func mixTitle() -> some View {
+        font(.system(.largeTitle, design: .default).weight(.semibold))
+            .tracking(-0.8)
+            .foregroundStyle(Theme.ink)
     }
 }

@@ -11,10 +11,12 @@ struct LockView: View {
             Spacer()
             Image(systemName: "lock.fill")
                 .font(.largeTitle)
-                .foregroundStyle(Color("AccentColor"))
+                .foregroundStyle(Theme.ink)
                 .accessibilityHidden(true)
             Text("Password Mix")
-                .font(.system(.title, design: .serif).weight(.semibold))
+                .font(.system(.title).weight(.semibold))
+                .tracking(-0.4)
+                .foregroundStyle(Theme.ink)
             Text("Enter your passcode")
                 .foregroundStyle(.secondary)
             HStack(spacing: 14) {
@@ -58,7 +60,11 @@ struct LockView: View {
                             }
                         }
                         .frame(maxWidth: .infinity, minHeight: 64)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Theme.paper, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+                                .stroke(Theme.mist, lineWidth: 1)
+                        )
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(key == "delete" ? "Delete" : key)

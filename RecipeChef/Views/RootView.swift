@@ -26,11 +26,11 @@ struct IntroView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Spacer()
                 Text("Password Mix")
-                    .font(.system(.largeTitle, design: .serif).weight(.semibold))
+                    .mixTitle()
                 SectionLabel(text: "On this iPhone")
                 Text("Write a recipe once. Use the letters in each name to rebuild a different password, without saving the password itself.")
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.graphite)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 12) {
                     Label("Recipes stay on this iPhone.", systemImage: "iphone")

@@ -63,14 +63,15 @@ struct RecipeDetailView: View {
                                     HStack {
                                         Text(site)
                                             .font(.body.weight(.medium))
-                                            .foregroundStyle(.primary)
+                                            .foregroundStyle(Theme.ink)
                                         Spacer()
                                         Text(recipe.siteHint.siteInput(for: site))
                                             .font(.subheadline.monospaced())
-                                            .foregroundStyle(Color("AccentColor"))
+                                            .foregroundStyle(Theme.graphite)
                                     }
                                     .frame(minHeight: 44)
                                 }
+                                .buttonStyle(.plain)
                                 .accessibilityHint("Fills the name using this recipe’s hint")
                             }
                         }
@@ -101,7 +102,7 @@ struct RecipeDetailView: View {
                                 if !siteName.isEmpty, index < result.pieces.count {
                                     Text(preview(result.pieces[index]))
                                         .font(.body.monospaced())
-                                        .foregroundStyle(Color("AccentColor"))
+                                        .foregroundStyle(Theme.ink)
                                 }
                             }
                             .padding(.vertical, 4)
@@ -124,7 +125,7 @@ struct RecipeDetailView: View {
             .padding(.horizontal, 16)
             .padding(.top, 10)
             .padding(.bottom, 8)
-            .background(.bar)
+            .background(Theme.fog)
         }
         .recipeScreen()
         .navigationTitle(recipe.name)

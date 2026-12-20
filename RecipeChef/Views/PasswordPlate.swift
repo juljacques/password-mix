@@ -12,13 +12,13 @@ struct PasswordPlate: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Generated password")
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(.white.opacity(0.72))
                 Spacer()
                 if report.approved {
-                    Label("Chef approved", systemImage: "checkmark.seal.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color("AccentColor"))
+                    Label("Approved", systemImage: "checkmark.seal.fill")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.white)
                 }
             }
 
@@ -39,6 +39,7 @@ struct PasswordPlate: View {
                 Spacer(minLength: 8)
                 if blurSecret && result.needsSecret {
                     Button(revealed ? "Hide" : "Show") { revealed.toggle() }
+                        .foregroundStyle(.white)
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 Button(copied ? "Copied" : "Copy") {
@@ -46,18 +47,19 @@ struct PasswordPlate: View {
                     copied = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { copied = false }
                 }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Theme.ember, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
                 .disabled(result.password.isEmpty || result.secretMissing)
                 .opacity(result.password.isEmpty || result.secretMissing ? 0.45 : 1)
-                .frame(minWidth: 52, minHeight: 44)
             }
-            .font(.subheadline.weight(.semibold))
-            .buttonStyle(.borderless)
-            .tint(.white)
-            .foregroundStyle(.white)
+            .buttonStyle(.plain)
 
             Button(action: onReport) {
                 Text("100-name report  \(String(format: "%.2f", report.average)) / 4")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(.white.opacity(0.78))
                     .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
             }
@@ -66,7 +68,7 @@ struct PasswordPlate: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color("Plate"), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Theme.plate, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 
     private var passwordText: some View {
@@ -101,22 +103,12 @@ struct PasswordPlate: View {
                 Capsule().fill(.white.opacity(0.16))
                 if fraction > 0 {
                     Capsule()
-                        .fill(barColor)
+                        .fill(.white)
                         .frame(width: max(8, proxy.size.width * fraction))
                 }
             }
         }
         .frame(height: 6)
         .accessibilityHidden(true)
-    }
-
-    private var barColor: Color {
-        if result.secretMissing { return .white.opacity(0.3) }
-        switch report.current.score {
-        case 4: return Color("AccentColor")
-        case 3: return Color(red: 0.55, green: 0.78, blue: 0.36)
-        case 2: return Color(red: 0.90, green: 0.70, blue: 0.28)
-        default: return Color(red: 0.86, green: 0.38, blue: 0.32)
-        }
     }
 }

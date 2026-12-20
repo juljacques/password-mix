@@ -43,7 +43,7 @@ struct StrengthReportView: View {
 
     private func checkRow(_ title: String, _ passed: Bool) -> some View {
         Label(title, systemImage: passed ? "checkmark.circle.fill" : "xmark.circle")
-            .foregroundStyle(passed ? Color("AccentColor") : .secondary)
+            .foregroundStyle(passed ? Theme.ink : Theme.pewter)
             .accessibilityValue(passed ? "Passed" : "Not yet")
     }
 }

@@ -68,7 +68,7 @@ struct RecipeEditorView: View {
             .padding(.horizontal, 16)
             .padding(.top, 10)
             .padding(.bottom, 8)
-            .background(.bar)
+            .background(Theme.fog)
         }
         .recipeScreen()
         .navigationTitle(recipe == nil ? "New Recipe" : "Edit Recipe")
@@ -123,7 +123,7 @@ struct RecipeEditorView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .cardSurface()
     }
 
     private var memoryCard: some View {
@@ -167,7 +167,7 @@ struct RecipeEditorView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .cardSurface()
     }
 
     private func addSite() {
@@ -197,7 +197,7 @@ struct RecipeEditorView: View {
                         if index < result.pieces.count, !result.pieces[index].text.isEmpty {
                             Text(piecePreview(result.pieces[index]))
                                 .font(.subheadline.monospaced())
-                                .foregroundStyle(Color("AccentColor"))
+                                .foregroundStyle(Theme.ink)
                         }
                     }
                     Spacer(minLength: 8)
@@ -213,7 +213,7 @@ struct RecipeEditorView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .cardSurface()
     }
 
     private func piecePreview(_ piece: PasswordPiece) -> String {
@@ -266,6 +266,7 @@ struct SecureToggleField: View {
             if blurred {
                 Button(revealed ? "Hide" : "Show") { revealed.toggle() }
                     .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
                     .frame(minWidth: 52, minHeight: 44)
             }
         }

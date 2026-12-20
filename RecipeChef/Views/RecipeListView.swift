@@ -17,6 +17,8 @@ struct RecipeListView: View {
                                 NavigationLink(value: recipe) {
                                     RecipeRow(recipe: recipe)
                                 }
+                                .listRowBackground(Theme.paper)
+                                .listRowSeparatorTint(Theme.mist)
                             }
                             .onDelete { offsets in
                                 for index in offsets {
@@ -25,9 +27,12 @@ struct RecipeListView: View {
                             }
                         } footer: {
                             Text("Each recipe rebuilds a password from the name. Passwords are not stored.")
+                                .foregroundStyle(Theme.graphite)
                         }
                     }
                     .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                    .recipeScreen()
                 }
             }
             .navigationTitle("Recipes")
@@ -54,6 +59,7 @@ struct RecipeListView: View {
             .navigationDestination(isPresented: $composing) {
                 RecipeEditorView(recipe: nil)
             }
+            .background(Theme.fog)
         }
     }
 
@@ -61,10 +67,10 @@ struct RecipeListView: View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer()
             Text("Password Mix")
-                .font(.system(.largeTitle, design: .serif).weight(.semibold))
+                .mixTitle()
             Text("Write one recipe. Use it to rebuild a different password for each name.")
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.graphite)
             Button("Write a recipe") { composing = true }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
@@ -72,6 +78,7 @@ struct RecipeListView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .recipeScreen()
     }
 }
 
@@ -82,7 +89,7 @@ struct RecipeRow: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "text.book.closed")
                 .font(.body.weight(.semibold))
-                .foregroundStyle(Color("AccentColor"))
+                .foregroundStyle(Theme.ink)
                 .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
@@ -90,11 +97,11 @@ struct RecipeRow: View {
                     .font(.headline)
                 Text(recipe.siteHint.title)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.graphite)
                 if !recipe.sites.isEmpty {
                     Text(recipe.sites.joined(separator: "  ·  "))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.graphite)
                         .lineLimit(2)
                 }
             }
