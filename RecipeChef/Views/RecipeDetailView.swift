@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RecipeDetailView: View {
     @EnvironmentObject private var store: RecipeStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let recipeID: UUID
 
     @State private var siteName = ""
@@ -9,6 +10,7 @@ struct RecipeDetailView: View {
     @State private var showReport = false
     @State private var editing = false
     @State private var copiedID: String?
+    @State private var revealedCount = 0
 
     private var recipe: Recipe? {
         store.recipes.first { $0.id == recipeID }
@@ -53,7 +55,7 @@ struct RecipeDetailView: View {
                     typedNameSection(recipe, heading: "Another name", prompt: recipe.hintText)
                 }
 
-                if !secretMissing(recipe), !reportSite(recipe).isEmpty {
+                if passwordsReady(recipe), !reportSite(recipe).isEmpty {
                     Button("Check strength") { showReport = true }
                         .font(.body)
                         .foregroundStyle(Theme.ember)
@@ -74,6 +76,11 @@ struct RecipeDetailView: View {
                 Button("Edit") { editing = true }
             }
         }
+        .onAppear {
+            if !recipe.usesSecretCode {
+                revealedCount = max(recipe.sites.count, 1)
+            }
+        }
         .sheet(isPresented: $showReport) {
             StrengthReportView(
                 siteName: reportSite(recipe),
@@ -87,7 +94,7 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Secret code")
                 .noteHeading()
-            SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
+            SecureToggleField(title: "Secret code", text: secretBinding(for: recipe), blurred: store.settings.blurSecretCode)
                 .font(.title3)
             if !recipe.secretHint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(recipe.secretHint)
@@ -108,8 +115,8 @@ struct RecipeDetailView: View {
             Text("Passwords")
                 .noteHeading()
                 .padding(.bottom, 4)
-            ForEach(recipe.sites, id: \.self) { site in
-                savedNameRow(site, recipe: recipe)
+            ForEach(Array(recipe.sites.enumerated()), id: \.element) { index, site in
+                savedNameRow(site, recipe: recipe, index: index)
             }
         }
     }
@@ -128,7 +135,7 @@ struct RecipeDetailView: View {
                 .textContentType(nil)
                 .font(.title3)
                 .accessibilityLabel(heading)
-            if !siteName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !secretMissing(recipe) {
+            if !siteName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, passwordsReady(recipe) {
                 passwordRow(
                     cooked: RecipeEngine.cook(
                         recipe: recipe,
@@ -139,18 +146,19 @@ struct RecipeDetailView: View {
                     copyID: "typed",
                     copyName: siteName
                 )
+                .transition(passwordReveal)
             }
         }
     }
 
-    private func savedNameRow(_ site: String, recipe: Recipe) -> some View {
+    private func savedNameRow(_ site: String, recipe: Recipe, index: Int) -> some View {
         let cooked = cookedPassword(for: site, recipe: recipe)
         return HStack(alignment: .center, spacing: 12) {
             Text(site)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Theme.ink)
             Spacer(minLength: 8)
-            if !secretMissing(recipe) {
+            if revealedCount > index {
                 passwordText(cooked)
                 copyControl(cooked: cooked, copyID: site, copyName: site)
             }
@@ -179,6 +187,7 @@ struct RecipeDetailView: View {
                     copyControl(cooked: cooked, copyID: copyID, copyName: copyName)
                 }
                 .frame(minHeight: 44)
+                .animation(revealAnimation(index: 0), value: secretCode)
             }
         }
     }
@@ -189,22 +198,38 @@ struct RecipeDetailView: View {
             .foregroundStyle(Theme.ink)
             .multilineTextAlignment(.trailing)
             .textSelection(.enabled)
+            .contentTransition(reduceMotion ? .identity : .opacity)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: displayedPassword(cooked))
+            .transition(passwordReveal)
             .accessibilityLabel(cooked.password.isEmpty ? "No password yet" : "Password \(displayedPassword(cooked))")
     }
 
     private func copyControl(cooked: CookResult, copyID: String, copyName: String) -> some View {
-        Button {
+        let copied = copiedID == copyID
+        return Button {
             copyPassword(cooked, id: copyID)
         } label: {
-            Image(systemName: copiedID == copyID ? "checkmark" : "doc.on.doc")
+            Image(systemName: copied ? "checkmark" : "doc.on.doc")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Theme.ember)
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                .scaleEffect(copied && !reduceMotion ? 1.08 : 1)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle(reduceMotion: reduceMotion))
         .disabled(cooked.password.isEmpty || cooked.secretMissing)
-        .accessibilityLabel(copiedID == copyID ? "Copied password for \(copyName)" : "Copy password for \(copyName)")
+        .transition(passwordReveal)
+        .accessibilityLabel(copied ? "Copied password for \(copyName)" : "Copy password for \(copyName)")
+    }
+
+    private var passwordReveal: AnyTransition {
+        reduceMotion ? .identity : .opacity.combined(with: .offset(x: 10))
+    }
+
+    private func revealAnimation(index: Int) -> Animation? {
+        guard !reduceMotion else { return nil }
+        return .spring(response: 0.42, dampingFraction: 0.84).delay(Double(index) * 0.05)
     }
 
     private func recipeReference(_ recipe: Recipe) -> some View {
@@ -222,6 +247,43 @@ struct RecipeDetailView: View {
                     .foregroundStyle(Theme.graphite)
             }
         }
+    }
+
+    private func secretBinding(for recipe: Recipe) -> Binding<String> {
+        Binding(
+            get: { secretCode },
+            set: { newValue in
+                let wasEmpty = secretCode.isEmpty
+                secretCode = newValue
+                if newValue.isEmpty {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) {
+                        revealedCount = 0
+                    }
+                } else if wasEmpty {
+                    revealPasswords(count: max(recipe.sites.count, 1))
+                }
+            }
+        )
+    }
+
+    private func revealPasswords(count: Int) {
+        if reduceMotion {
+            revealedCount = count
+            return
+        }
+        revealedCount = 0
+        for index in 0..<count {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.04 + Double(index) * 0.07) {
+                guard !secretCode.isEmpty else { return }
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+                    revealedCount = max(revealedCount, index + 1)
+                }
+            }
+        }
+    }
+
+    private func passwordsReady(_ recipe: Recipe) -> Bool {
+        !recipe.usesSecretCode || revealedCount > 0
     }
 
     private func secretMissing(_ recipe: Recipe) -> Bool {
@@ -263,9 +325,15 @@ struct RecipeDetailView: View {
     private func copyPassword(_ cooked: CookResult, id: String) {
         guard !cooked.password.isEmpty, !cooked.secretMissing else { return }
         UIPasteboard.general.string = cooked.password
-        copiedID = id
+        withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.62)) {
+            copiedID = id
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-            if copiedID == id { copiedID = nil }
+            if copiedID == id {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86)) {
+                    copiedID = nil
+                }
+            }
         }
     }
 }
