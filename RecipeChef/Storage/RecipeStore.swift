@@ -1,4 +1,38 @@
 import Foundation
+import SwiftUI
+import UIKit
+
+enum Appearance: String, Codable, CaseIterable, Identifiable {
+    case system
+    case light
+    case dark
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: return "System"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+
+    var interfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: return .unspecified
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
 
 struct AppSettings: Codable, Equatable {
     var requirePasscode: Bool = false
@@ -7,6 +41,20 @@ struct AppSettings: Codable, Equatable {
     var blurSecretCode: Bool = true
     var keyboardLayout: KeyboardLayout = .qwerty
     var hasSeenIntro: Bool = false
+    var appearance: Appearance = .system
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        requirePasscode = try container.decodeIfPresent(Bool.self, forKey: .requirePasscode) ?? false
+        autoLockMinutes = try container.decodeIfPresent(Int.self, forKey: .autoLockMinutes) ?? 0
+        selfDestructAttempts = try container.decodeIfPresent(Int.self, forKey: .selfDestructAttempts) ?? 0
+        blurSecretCode = try container.decodeIfPresent(Bool.self, forKey: .blurSecretCode) ?? true
+        keyboardLayout = try container.decodeIfPresent(KeyboardLayout.self, forKey: .keyboardLayout) ?? .qwerty
+        hasSeenIntro = try container.decodeIfPresent(Bool.self, forKey: .hasSeenIntro) ?? false
+        appearance = try container.decodeIfPresent(Appearance.self, forKey: .appearance) ?? .system
+    }
 }
 
 private struct StoredLibrary: Codable {

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum Theme {
     static let paper = Color("Paper")
@@ -42,6 +43,62 @@ struct SectionLabel: View {
             .font(.caption.weight(.medium))
             .tracking(-0.1)
             .foregroundStyle(Theme.pewter)
+    }
+}
+
+struct WindowAppearance: UIViewRepresentable {
+    var appearance: Appearance
+
+    func makeUIView(context: Context) -> AppearanceView {
+        let view = AppearanceView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        view.appearance = appearance
+        return view
+    }
+
+    func updateUIView(_ view: AppearanceView, context: Context) {
+        view.appearance = appearance
+        view.apply()
+    }
+}
+
+final class AppearanceView: UIView {
+    var appearance: Appearance = .system
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        apply()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard appearance == .system else { return }
+        apply()
+    }
+
+    func apply() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let window = self.window else { return }
+            window.overrideUserInterfaceStyle = .unspecified
+            let systemStyle = window.windowScene?.traitCollection.userInterfaceStyle ?? .unspecified
+            let style = self.appearance == .system ? systemStyle : self.appearance.interfaceStyle
+            window.overrideUserInterfaceStyle = self.appearance == .system ? .unspecified : style
+            var controller = window.rootViewController
+            while let current = controller {
+                current.overrideUserInterfaceStyle = self.appearance == .system ? .unspecified : style
+                controller = current.presentedViewController
+            }
+            if self.appearance == .system, style != .unspecified {
+                var presented = window.rootViewController
+                while let current = presented {
+                    if current.traitCollection.userInterfaceStyle != style {
+                        current.overrideUserInterfaceStyle = style
+                    }
+                    presented = current.presentedViewController
+                }
+            }
+        }
     }
 }
 

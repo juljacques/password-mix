@@ -14,6 +14,7 @@ struct RootView: View {
                 RecipeListView()
             }
         }
+        .background(WindowAppearance(appearance: store.settings.appearance))
         .onAppear { lock.prepare(settings: store.settings) }
     }
 }

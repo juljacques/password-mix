@@ -56,6 +56,16 @@ struct OptionsView: View {
                     Text("Wrong passcodes can erase saved recipes from this iPhone. This cannot be undone.")
                 }
 
+                Section("Appearance") {
+                    Picker("Appearance", selection: $store.settings.appearance) {
+                        ForEach(Appearance.allCases) { appearance in
+                            Text(appearance.title).tag(appearance)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("Appearance")
+                }
+
                 Section("Secret code") {
                     Toggle("Blur secret code", isOn: $store.settings.blurSecretCode)
                 }
@@ -101,6 +111,8 @@ struct OptionsView: View {
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
                 importRecipes(result)
             }
+            .background(WindowAppearance(appearance: store.settings.appearance))
+            .preferredColorScheme(store.settings.appearance.colorScheme)
         }
     }
 

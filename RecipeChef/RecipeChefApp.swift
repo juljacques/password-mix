@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct RecipeChefApp: App {
@@ -12,9 +13,31 @@ struct RecipeChefApp: App {
                 .environmentObject(store)
                 .environmentObject(lock)
                 .tint(Color("AccentColor"))
+                .preferredColorScheme(store.settings.appearance.colorScheme)
+                .onAppear { applyAppearance(store.settings.appearance) }
+                .onChange(of: store.settings.appearance) { _, appearance in
+                    applyAppearance(appearance)
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             lock.handle(phase: phase, settings: store.settings)
+        }
+    }
+
+    private func applyAppearance(_ appearance: Appearance) {
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows {
+                window.overrideUserInterfaceStyle = .unspecified
+                let systemStyle = windowScene.traitCollection.userInterfaceStyle
+                let style = appearance == .system ? systemStyle : appearance.interfaceStyle
+                window.overrideUserInterfaceStyle = appearance == .system ? .unspecified : style
+                var controller = window.rootViewController
+                while let current = controller {
+                    current.overrideUserInterfaceStyle = style
+                    controller = current.presentedViewController
+                }
+            }
         }
     }
 }
