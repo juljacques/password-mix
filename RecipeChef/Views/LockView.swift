@@ -30,7 +30,7 @@ struct LockView: View {
             .offset(x: shake ? -8 : 0)
             .accessibilityLabel("\(pin.count) of 4 digits entered")
             if store.settings.selfDestructAttempts > 0 {
-                Text("Recipes are erased after \(store.settings.selfDestructAttempts) failed attempts.")
+                Text("Mixing rules are erased after \(store.settings.selfDestructAttempts) failed attempts.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

@@ -14,6 +14,7 @@ struct RecipeDetailView: View {
     @State private var justSaved = false
     @State private var secretRevealed = false
     @State private var swipedTitle: String?
+    @State private var hintRevealed = false
 
     private var recipe: Recipe? {
         store.recipes.first { $0.id == recipeID }
@@ -24,7 +25,7 @@ struct RecipeDetailView: View {
             if let recipe {
                 content(recipe)
             } else {
-                ContentUnavailableView("Recipe deleted", systemImage: "trash")
+                ContentUnavailableView("Mixing rules deleted", systemImage: "trash")
             }
         }
         .navigationDestination(isPresented: $editing) {
@@ -88,11 +89,11 @@ struct RecipeDetailView: View {
 
     private func titlesSection(_ recipe: Recipe) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Titles")
+            Text("Sites")
                 .noteHeading()
                 .padding(.bottom, 4)
             if recipe.sites.isEmpty {
-                Text("Saved titles appear here. You can also type a title in the generator.")
+                Text("Saved sites appear here. You can also type a site in the generator.")
                     .font(.footnote)
                     .foregroundStyle(Theme.graphite)
             } else {
@@ -112,7 +113,7 @@ struct RecipeDetailView: View {
 
     private func recipeSection(_ recipe: Recipe) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Recipe")
+            Text("Mixing rules")
                 .noteHeading()
             ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
                 Text("\(index + 1). \(step.sentence)")
@@ -141,33 +142,45 @@ struct RecipeDetailView: View {
             if recipe.usesSecretCode {
                 generatorSecretField
                 if !recipe.secretHint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(recipe.secretHint)
-                        .font(.footnote)
-                        .foregroundStyle(.white.opacity(0.72))
-                        .accessibilityLabel("Secret code hint, \(recipe.secretHint)")
+                    if hintRevealed {
+                        Text(recipe.secretHint)
+                            .font(.footnote)
+                            .foregroundStyle(.white.opacity(0.72))
+                            .accessibilityLabel("Secret code hint, \(recipe.secretHint)")
+                        Button("Hide hint") { hintRevealed = false }
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(minHeight: 32, alignment: .leading)
+                    } else {
+                        Button("Show hint") { hintRevealed = true }
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(minHeight: 32, alignment: .leading)
+                            .accessibilityHint("Reveals the saved secret code hint")
+                    }
                 }
             }
 
-            TextField("Title", text: $titleText, prompt: Text("Title").foregroundStyle(.white.opacity(0.62)))
+            TextField("Site", text: $titleText, prompt: Text("Site").foregroundStyle(.white.opacity(0.62)))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textContentType(nil)
                 .font(.title3)
                 .foregroundStyle(.white)
                 .tint(.white)
-                .accessibilityLabel("Title")
+                .accessibilityLabel("Site")
 
             passwordLine(cooked, recipe: recipe)
 
             HStack(spacing: 12) {
                 if canSave(recipe) {
-                    Button(justSaved ? "Saved" : "Save title") {
+                    Button(justSaved ? "Saved" : "Save site") {
                         saveTitle(recipe)
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(minHeight: 44)
-                    .accessibilityHint("Adds this title to the recipe. The secret code is not saved.")
+                    .accessibilityHint("Adds this site to the mixing rules. The secret code is not saved.")
                 }
                 Spacer(minLength: 8)
                 if store.settings.blurSecretCode && cooked.needsSecret && !secretCode.isEmpty && !titleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -236,7 +249,7 @@ struct RecipeDetailView: View {
     private func passwordLine(_ cooked: CookResult, recipe: Recipe) -> some View {
         Group {
             if titleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text("Type a title to generate a password.")
+                Text("Type a site to generate a password.")
                     .font(.body)
                     .foregroundStyle(.white.opacity(0.72))
             } else if cooked.secretMissing {
@@ -401,7 +414,7 @@ private struct SwipeToDeleteRow: View {
                     }
             )
             .accessibilityLabel(title)
-            .accessibilityHint("Fills the password generator with this title")
+            .accessibilityHint("Fills the password generator with this site")
             .accessibilityAction(named: "Delete") { onDelete() }
         }
         .frame(minHeight: 44)

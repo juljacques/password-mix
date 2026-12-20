@@ -11,7 +11,7 @@ struct StrengthReportView: View {
             List {
                 Section("This name") {
                     if secretMissing {
-                        Text("Enter the secret code to score this recipe.")
+                        Text("Enter the secret code to score these mixing rules.")
                             .foregroundStyle(.secondary)
                     } else {
                         checkRow("Lowercase letter", report.current.hasLowercase)

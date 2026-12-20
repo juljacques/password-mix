@@ -29,12 +29,12 @@ struct IntroView: View {
                 Text("Password Mix")
                     .mixTitle()
                 SectionLabel(text: "On this iPhone")
-                Text("Write a recipe once. Use the letters in each name to rebuild a different password, without saving the password itself.")
+                Text("Write mixing rules once. Use the letters in each site to rebuild a different password, without saving the password itself.")
                     .font(.body)
                     .foregroundStyle(Theme.graphite)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 12) {
-                    Label("Recipes stay on this iPhone.", systemImage: "iphone")
+                    Label("Mixing rules stay on this iPhone.", systemImage: "iphone")
                     Label("Your secret code is never saved.", systemImage: "eye.slash")
                     Label("Nothing is sent to a server.", systemImage: "wifi.slash")
                 }
@@ -43,12 +43,12 @@ struct IntroView: View {
                 Button {
                     store.settings.hasSeenIntro = true
                 } label: {
-                    Text("Write a recipe")
+                    Text("Write mixing rules")
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.borderedProminent)
-                .accessibilityHint("Opens your recipe list")
+                .accessibilityHint("Opens your mixing rules")
             }
             .padding(24)
             .recipeScreen()

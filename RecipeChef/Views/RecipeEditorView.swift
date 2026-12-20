@@ -75,7 +75,7 @@ struct RecipeEditorView: View {
             .background(Theme.paper)
         }
         .recipeScreen()
-        .navigationTitle(recipe == nil ? "New Recipe" : (name.isEmpty ? "Recipe" : name))
+        .navigationTitle(recipe == nil ? "New mixing rules" : (name.isEmpty ? "Mixing rules" : name))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -89,13 +89,13 @@ struct RecipeEditorView: View {
         .sheet(isPresented: $showReport) {
             StrengthReportView(siteName: siteName, report: report, secretMissing: result.secretMissing)
         }
-        .alert("Name this recipe", isPresented: $showName) {
+        .alert("Name these mixing rules", isPresented: $showName) {
             TextField("Everyday accounts", text: $name)
             Button("Save") { save() }
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The secret code is not saved. You will type it again when you use the recipe.")
+            Text("The secret code is not saved. You will type it again when you use these mixing rules.")
         }
         .onAppear(perform: load)
     }
@@ -122,7 +122,7 @@ struct RecipeEditorView: View {
                 TextField("Secret code hint", text: $secretHint)
                     .textInputAutocapitalization(.sentences)
                     .accessibilityLabel("Secret code hint")
-                Text("The hint is saved with the recipe. Do not type the secret code here.")
+                Text("The hint is saved with these mixing rules. Do not type the secret code here.")
                     .font(.footnote)
                     .foregroundStyle(Theme.graphite)
             }
@@ -137,9 +137,9 @@ struct RecipeEditorView: View {
 
     private var memoryCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Names")
+            Text("Sites")
                 .noteHeading()
-            Text("Names that use this recipe.")
+            Text("Sites that use these mixing rules.")
                 .font(.body)
                 .foregroundStyle(Theme.graphite)
             Text("Hint")

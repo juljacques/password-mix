@@ -30,7 +30,7 @@ struct StepBuilderView: View {
                         Button("Enter characters") { kind = .characters }
                     }
                 case .characters:
-                    Section("Characters saved in the recipe") {
+                    Section("Characters saved in the mixing rules") {
                         TextField("Phrase or symbols", text: $characters)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()

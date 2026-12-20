@@ -31,7 +31,7 @@ struct OptionsView: View {
                 } header: {
                     Text("Passcode")
                 } footer: {
-                    Text("The passcode stays on this iPhone. It is not the secret code used inside a recipe.")
+                    Text("The passcode stays on this iPhone. It is not the secret code used with the mixing rules.")
                 }
 
                 Section("Automatic lock") {
@@ -44,7 +44,7 @@ struct OptionsView: View {
                 }
 
                 Section {
-                    Picker("Erase recipes after", selection: $store.settings.selfDestructAttempts) {
+                    Picker("Erase mixing rules after", selection: $store.settings.selfDestructAttempts) {
                         Text("Off").tag(0)
                         Text("5 failed attempts").tag(5)
                         Text("10 failed attempts").tag(10)
@@ -53,7 +53,7 @@ struct OptionsView: View {
                 } header: {
                     Text("Self destruct")
                 } footer: {
-                    Text("Wrong passcodes can erase saved recipes from this iPhone. This cannot be undone.")
+                    Text("Wrong passcodes can erase saved mixing rules from this iPhone. This cannot be undone.")
                 }
 
                 Section("Appearance") {
@@ -79,8 +79,8 @@ struct OptionsView: View {
                 }
 
                 Section {
-                    Button("Export recipes") { exportRecipes() }
-                    Button("Import recipes") { showImporter = true }
+                    Button("Export mixing rules") { exportRecipes() }
+                    Button("Import mixing rules") { showImporter = true }
                     if let exportURL {
                         ShareLink(item: exportURL) {
                             Text("Share exported file")
@@ -92,11 +92,11 @@ struct OptionsView: View {
                 } header: {
                     Text("Backup")
                 } footer: {
-                    Text("A backup contains recipe steps only. Passwords and secret codes are not included. The file stays wherever you save it.")
+                    Text("A backup contains mixing rules only. Passwords and secret codes are not included. The file stays wherever you save it.")
                 }
 
                 Section("About") {
-                    Text("Password Mix rebuilds a password from a recipe and a name. It does not store passwords, and it does not use the network.")
+                    Text("Password Mix rebuilds a password from mixing rules and a site. It does not store passwords, and it does not use the network.")
                     Text("Inspired by the recipe method from the 2015 iPhone app Password Chef. This is an independent app.")
                         .foregroundStyle(.secondary)
                 }
@@ -151,7 +151,7 @@ struct OptionsView: View {
             try data.write(to: url, options: .atomic)
             exportURL = url
         } catch {
-            importMessage = "Could not export recipes."
+            importMessage = "Could not export mixing rules."
         }
     }
 
@@ -165,9 +165,9 @@ struct OptionsView: View {
             defer { url.stopAccessingSecurityScopedResource() }
             let data = try Data(contentsOf: url)
             try store.importData(data)
-            importMessage = "Recipes imported."
+            importMessage = "Mixing rules imported."
         } catch {
-            importMessage = "That file is not a recipe backup."
+            importMessage = "That file is not a mixing rules backup."
         }
     }
 }

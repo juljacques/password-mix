@@ -22,7 +22,7 @@ enum SiteNameHint: String, Codable, CaseIterable, Identifiable {
         case .serviceName: return "Type the name, such as facebook or rbc."
         case .serviceURL: return "Type the address, such as facebook.com."
         case .firstFiveLetters: return "Type the first 5 letters of the name."
-        case .custom: return "Use the hint saved with this recipe."
+        case .custom: return "Use the hint saved with these mixing rules."
         }
     }
 

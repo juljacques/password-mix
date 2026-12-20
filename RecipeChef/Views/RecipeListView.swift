@@ -26,7 +26,7 @@ struct RecipeListView: View {
                                 }
                             }
                         } footer: {
-                            Text("Each recipe rebuilds a password from the name. Passwords are not stored.")
+                            Text("Each set of mixing rules rebuilds a password from the site. Passwords are not stored.")
                                 .foregroundStyle(Theme.graphite)
                         }
                     }
@@ -35,7 +35,7 @@ struct RecipeListView: View {
                     .recipeScreen()
                 }
             }
-            .navigationTitle("Recipes")
+            .navigationTitle("Mixing rules")
             .navigationDestination(for: Recipe.self) { recipe in
                 RecipeDetailView(recipeID: recipe.id)
             }
@@ -47,10 +47,10 @@ struct RecipeListView: View {
                     .accessibilityLabel("Settings")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New recipe", systemImage: "plus") {
+                    Button("New mixing rules", systemImage: "plus") {
                         composing = true
                     }
-                    .accessibilityLabel("New recipe")
+                    .accessibilityLabel("New mixing rules")
                 }
             }
             .sheet(isPresented: $showOptions) {
@@ -68,10 +68,10 @@ struct RecipeListView: View {
             Spacer()
             Text("Password Mix")
                 .mixTitle()
-            Text("Write one recipe. Use it to rebuild a different password for each name.")
+            Text("Write mixing rules once. Use them to rebuild a different password for each site.")
                 .font(.body)
                 .foregroundStyle(Theme.graphite)
-            Button("Write a recipe") { composing = true }
+            Button("Write mixing rules") { composing = true }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
             Spacer()
