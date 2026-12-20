@@ -9,7 +9,6 @@ struct RecipeDetailView: View {
     @State private var showReport = false
     @State private var editing = false
     @State private var copiedID: String?
-    @State private var showSteps = false
 
     private var recipe: Recipe? {
         store.recipes.first { $0.id == recipeID }
@@ -46,10 +45,13 @@ struct RecipeDetailView: View {
                     typedNameSection(recipe, heading: "Name", prompt: recipe.hintText)
                 } else {
                     savedNames(recipe)
-                    typedNameSection(recipe, heading: "Another name", prompt: recipe.hintText)
                 }
 
                 recipeReference(recipe)
+
+                if !recipe.sites.isEmpty {
+                    typedNameSection(recipe, heading: "Another name", prompt: recipe.hintText)
+                }
 
                 if !secretMissing(recipe), !reportSite(recipe).isEmpty {
                     Button("Check strength") { showReport = true }
@@ -206,27 +208,19 @@ struct RecipeDetailView: View {
     }
 
     private func recipeReference(_ recipe: Recipe) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            DisclosureGroup(isExpanded: $showSteps) {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-                        Text("\(index + 1). \(step.sentence)")
-                            .font(.body)
-                            .foregroundStyle(Theme.ink)
-                    }
-                    if !recipe.note.isEmpty {
-                        Text(recipe.note)
-                            .font(.body)
-                            .foregroundStyle(Theme.graphite)
-                            .padding(.top, 4)
-                    }
-                }
-                .padding(.top, 8)
-            } label: {
-                Text("How this recipe works")
-                    .noteHeading()
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Recipe")
+                .noteHeading()
+            ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+                Text("\(index + 1). \(step.sentence)")
+                    .font(.body)
+                    .foregroundStyle(Theme.ink)
             }
-            .tint(Theme.ink)
+            if !recipe.note.isEmpty {
+                Text(recipe.note)
+                    .font(.body)
+                    .foregroundStyle(Theme.graphite)
+            }
         }
     }
 
