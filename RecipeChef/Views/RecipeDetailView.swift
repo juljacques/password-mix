@@ -181,9 +181,9 @@ struct RecipeDetailView: View {
                 } label: {
                     Image(systemName: copied ? "checkmark" : "doc.on.doc")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(Theme.generatorBlue)
+                        .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .background(.white, in: Circle())
+                        .background(Theme.ember, in: Circle())
                         .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 }
                 .buttonStyle(PressableButtonStyle(reduceMotion: reduceMotion))
@@ -201,7 +201,7 @@ struct RecipeDetailView: View {
             }
         }
         .padding(16)
-        .background(Theme.generatorBlue, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .background(Theme.plate, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 
     private var generatorSecretField: some View {
@@ -370,7 +370,7 @@ private struct SwipeToDeleteRow: View {
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.down.circle.fill")
                     .font(.title3)
-                    .foregroundStyle(Theme.generatorBlue)
+                    .foregroundStyle(Theme.ember)
                     .frame(width: 44, height: 44)
             }
             .padding(.leading, 0)

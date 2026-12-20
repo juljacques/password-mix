@@ -10,7 +10,6 @@ enum Theme {
     static let mist = Color("Mist")
     static let plate = Color("Plate")
     static let ember = Color("AccentColor")
-    static let generatorBlue = Color("GeneratorBlue")
     static let cardRadius: CGFloat = 12
 }
 
