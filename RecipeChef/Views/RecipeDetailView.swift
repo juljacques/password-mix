@@ -8,7 +8,8 @@ struct RecipeDetailView: View {
     @State private var secretCode = ""
     @State private var showReport = false
     @State private var editing = false
-    @State private var copiedSite: String?
+    @State private var copiedID: String?
+    @State private var showSteps = false
 
     private var recipe: Recipe? {
         store.recipes.first { $0.id == recipeID }
@@ -30,136 +31,38 @@ struct RecipeDetailView: View {
     }
 
     private func content(_ recipe: Recipe) -> some View {
-        let result = RecipeEngine.cook(
-            recipe: recipe,
-            siteName: siteName,
-            secretCode: secretCode,
-            layout: store.settings.keyboardLayout
-        )
-        let report = RecipeEngine.report(
-            recipe: recipe,
-            siteName: siteName,
-            secretCode: secretCode,
-            layout: store.settings.keyboardLayout
-        )
-
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
                 Text(recipe.createdAt.formatted(date: .long, time: .omitted))
                     .font(.footnote)
                     .foregroundStyle(Theme.pewter)
                     .frame(maxWidth: .infinity, alignment: .center)
 
-                Text(recipe.hintText)
-                    .font(.body)
-                    .foregroundStyle(Theme.graphite)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    TextField("Name", text: $siteName)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .textContentType(nil)
-                        .font(.title3)
-                        .accessibilityLabel("Name")
-                    if recipe.usesSecretCode {
-                        SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
-                        if !recipe.secretHint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            Text(recipe.secretHint)
-                                .font(.body)
-                                .foregroundStyle(Theme.graphite)
-                                .accessibilityLabel("Secret code hint, \(recipe.secretHint)")
-                        }
-                    }
+                if recipe.usesSecretCode {
+                    secretSection(recipe)
                 }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(index + 1). \(step.sentence)")
-                                .font(.body)
-                                .foregroundStyle(Theme.ink)
-                            if !siteName.isEmpty, index < result.pieces.count {
-                                Text(preview(result.pieces[index]))
-                                    .font(.body.monospaced())
-                                    .foregroundStyle(Theme.ink)
-                            }
-                        }
-                    }
-                    if !recipe.note.isEmpty {
-                        Text(recipe.note)
-                            .font(.body)
-                            .foregroundStyle(Theme.graphite)
-                            .padding(.top, 4)
-                    }
+                if recipe.sites.isEmpty {
+                    typedNameSection(recipe, heading: "Name", prompt: recipe.hintText)
+                } else {
+                    savedNames(recipe)
+                    typedNameSection(recipe, heading: "Another name", prompt: recipe.hintText)
                 }
 
-                if !recipe.sites.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Names")
-                            .noteHeading()
-                        ForEach(recipe.sites, id: \.self) { site in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Button {
-                                    siteName = recipe.siteHint.siteInput(for: site)
-                                } label: {
-                                    HStack {
-                                        Text(site)
-                                            .font(.body)
-                                            .foregroundStyle(Theme.ink)
-                                        Spacer()
-                                        if !canCopy(recipe) {
-                                            Text(recipe.siteHint.siteInput(for: site))
-                                                .font(.body.monospaced())
-                                                .foregroundStyle(Theme.graphite)
-                                        }
-                                    }
-                                    .frame(minHeight: 44)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityHint("Fills the name using this recipe’s hint")
+                recipeReference(recipe)
 
-                                if canCopy(recipe) {
-                                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text("Password")
-                                                .font(.caption.weight(.semibold))
-                                                .foregroundStyle(Theme.pewter)
-                                            Text(displayedPassword(for: site, recipe: recipe))
-                                                .font(.body.monospaced())
-                                                .foregroundStyle(Theme.ink)
-                                                .textSelection(.enabled)
-                                        }
-                                        Spacer(minLength: 8)
-                                        Button(copiedSite == site ? "Copied" : "Copy password") {
-                                            copyPassword(for: site, recipe: recipe)
-                                        }
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(Theme.ember)
-                                        .frame(minHeight: 44)
-                                        .accessibilityLabel(copiedSite == site ? "Copied password for \(site)" : "Copy password for \(site)")
-                                    }
-                                }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                    }
-                    .padding(.top, 8)
+                if !secretMissing(recipe), !reportSite(recipe).isEmpty {
+                    Button("Check strength") { showReport = true }
+                        .font(.body)
+                        .foregroundStyle(Theme.ember)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .accessibilityHint("Opens the password strength check for this recipe")
                 }
             }
             .padding(.horizontal, 22)
             .padding(.top, 8)
-            .padding(.bottom, 280)
+            .padding(.bottom, 32)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            PasswordPlate(result: result, report: report, blurSecret: store.settings.blurSecretCode) {
-                showReport = true
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 10)
-            .padding(.bottom, 8)
-            .background(Theme.paper)
         }
         .recipeScreen()
         .navigationTitle(recipe.name)
@@ -170,12 +73,165 @@ struct RecipeDetailView: View {
             }
         }
         .sheet(isPresented: $showReport) {
-            StrengthReportView(siteName: siteName, report: report, secretMissing: result.secretMissing)
+            StrengthReportView(
+                siteName: reportSite(recipe),
+                report: report(for: recipe),
+                secretMissing: secretMissing(recipe)
+            )
         }
     }
 
-    private func canCopy(_ recipe: Recipe) -> Bool {
-        !recipe.usesSecretCode || !secretCode.isEmpty
+    private func secretSection(_ recipe: Recipe) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Secret code")
+                .noteHeading()
+            SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
+                .font(.title3)
+            if !recipe.secretHint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(recipe.secretHint)
+                    .font(.body)
+                    .foregroundStyle(Theme.graphite)
+                    .accessibilityLabel("Secret code hint, \(recipe.secretHint)")
+            }
+            if secretCode.isEmpty {
+                Text(recipe.sites.isEmpty ? "Type the secret code to show the password." : "Type the secret code to show each password.")
+                    .font(.body)
+                    .foregroundStyle(Theme.graphite)
+            }
+        }
+    }
+
+    private func savedNames(_ recipe: Recipe) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Passwords")
+                .noteHeading()
+            ForEach(recipe.sites, id: \.self) { site in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(site)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                    if !secretMissing(recipe) {
+                        passwordRow(
+                            cooked: cookedPassword(for: site, recipe: recipe),
+                            copyID: site,
+                            copyName: site
+                        )
+                    }
+                }
+                .accessibilityElement(children: .contain)
+            }
+        }
+    }
+
+    private func typedNameSection(_ recipe: Recipe, heading: String, prompt: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(heading)
+                .noteHeading()
+            Text(prompt)
+                .font(.body)
+                .foregroundStyle(Theme.graphite)
+                .fixedSize(horizontal: false, vertical: true)
+            TextField("Name", text: $siteName)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .textContentType(nil)
+                .font(.title3)
+                .accessibilityLabel(heading)
+            if !siteName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !secretMissing(recipe) {
+                passwordRow(
+                    cooked: RecipeEngine.cook(
+                        recipe: recipe,
+                        siteName: siteName,
+                        secretCode: secretCode,
+                        layout: store.settings.keyboardLayout
+                    ),
+                    copyID: "typed",
+                    copyName: siteName
+                )
+            }
+        }
+    }
+
+    private func passwordRow(cooked: CookResult, copyID: String, copyName: String) -> some View {
+        Group {
+            if cooked.secretMissing {
+                Text("Password hidden until the secret code is entered")
+                    .font(.body)
+                    .foregroundStyle(Theme.pewter)
+            } else if cooked.password.isEmpty {
+                Text("No password yet")
+                    .font(.body)
+                    .foregroundStyle(Theme.pewter)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Password")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.pewter)
+                        Text(displayedPassword(cooked))
+                            .font(.body.monospaced())
+                            .foregroundStyle(Theme.ink)
+                            .textSelection(.enabled)
+                    }
+                    Spacer(minLength: 8)
+                    Button(copiedID == copyID ? "Copied" : "Copy password") {
+                        copyPassword(cooked, id: copyID)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.ember)
+                    .buttonStyle(.plain)
+                    .padding(.vertical, 12)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+                    .accessibilityLabel(copiedID == copyID ? "Copied password for \(copyName)" : "Copy password for \(copyName)")
+                }
+            }
+        }
+    }
+
+    private func recipeReference(_ recipe: Recipe) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            DisclosureGroup(isExpanded: $showSteps) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+                        Text("\(index + 1). \(step.sentence)")
+                            .font(.body)
+                            .foregroundStyle(Theme.ink)
+                    }
+                    if !recipe.note.isEmpty {
+                        Text(recipe.note)
+                            .font(.body)
+                            .foregroundStyle(Theme.graphite)
+                            .padding(.top, 4)
+                    }
+                }
+                .padding(.top, 8)
+            } label: {
+                Text("How this recipe works")
+                    .noteHeading()
+            }
+            .tint(Theme.ink)
+        }
+    }
+
+    private func secretMissing(_ recipe: Recipe) -> Bool {
+        recipe.usesSecretCode && secretCode.isEmpty
+    }
+
+    private func reportSite(_ recipe: Recipe) -> String {
+        let typed = siteName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !typed.isEmpty { return typed }
+        guard let first = recipe.sites.first else { return "" }
+        return recipe.siteHint.siteInput(for: first)
+    }
+
+    private func report(for recipe: Recipe) -> RecipeReport {
+        RecipeEngine.report(
+            recipe: recipe,
+            siteName: reportSite(recipe),
+            secretCode: secretCode,
+            layout: store.settings.keyboardLayout
+        )
     }
 
     private func cookedPassword(for site: String, recipe: Recipe) -> CookResult {
@@ -187,28 +243,19 @@ struct RecipeDetailView: View {
         )
     }
 
-    private func displayedPassword(for site: String, recipe: Recipe) -> String {
-        let cooked = cookedPassword(for: site, recipe: recipe)
+    private func displayedPassword(_ cooked: CookResult) -> String {
         guard store.settings.blurSecretCode, cooked.needsSecret else { return cooked.password }
         return cooked.pieces.map { piece in
             piece.isSecret ? String(repeating: "•", count: piece.text.count) : piece.text
         }.joined()
     }
 
-    private func copyPassword(for site: String, recipe: Recipe) {
-        let cooked = cookedPassword(for: site, recipe: recipe)
+    private func copyPassword(_ cooked: CookResult, id: String) {
         guard !cooked.password.isEmpty, !cooked.secretMissing else { return }
         UIPasteboard.general.string = cooked.password
-        copiedSite = site
+        copiedID = id
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-            if copiedSite == site { copiedSite = nil }
+            if copiedID == id { copiedID = nil }
         }
-    }
-
-    private func preview(_ piece: PasswordPiece) -> String {
-        if piece.isSecret && store.settings.blurSecretCode {
-            return String(repeating: "•", count: max(piece.text.count, piece.text.isEmpty ? 0 : 1))
-        }
-        return piece.text.isEmpty ? "—" : piece.text
     }
 }
