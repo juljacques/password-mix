@@ -99,7 +99,7 @@ struct RecipeDetailView: View {
                         Text("Names")
                             .noteHeading()
                         ForEach(recipe.sites, id: \.self) { site in
-                            HStack {
+                            VStack(alignment: .leading, spacing: 4) {
                                 Button {
                                     siteName = recipe.siteHint.siteInput(for: site)
                                 } label: {
@@ -108,9 +108,11 @@ struct RecipeDetailView: View {
                                             .font(.body)
                                             .foregroundStyle(Theme.ink)
                                         Spacer()
-                                        Text(recipe.siteHint.siteInput(for: site))
-                                            .font(.body.monospaced())
-                                            .foregroundStyle(Theme.graphite)
+                                        if !canCopy(recipe) {
+                                            Text(recipe.siteHint.siteInput(for: site))
+                                                .font(.body.monospaced())
+                                                .foregroundStyle(Theme.graphite)
+                                        }
                                     }
                                     .frame(minHeight: 44)
                                 }
@@ -118,18 +120,28 @@ struct RecipeDetailView: View {
                                 .accessibilityHint("Fills the name using this recipe’s hint")
 
                                 if canCopy(recipe) {
-                                    Button {
-                                        copyPassword(for: site, recipe: recipe)
-                                    } label: {
-                                        Image(systemName: copiedSite == site ? "checkmark" : "doc.on.doc")
-                                            .font(.body.weight(.semibold))
-                                            .foregroundStyle(Theme.ember)
-                                            .frame(width: 44, height: 44)
+                                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text("Password")
+                                                .font(.caption.weight(.semibold))
+                                                .foregroundStyle(Theme.pewter)
+                                            Text(displayedPassword(for: site, recipe: recipe))
+                                                .font(.body.monospaced())
+                                                .foregroundStyle(Theme.ink)
+                                                .textSelection(.enabled)
+                                        }
+                                        Spacer(minLength: 8)
+                                        Button(copiedSite == site ? "Copied" : "Copy password") {
+                                            copyPassword(for: site, recipe: recipe)
+                                        }
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(Theme.ember)
+                                        .frame(minHeight: 44)
+                                        .accessibilityLabel(copiedSite == site ? "Copied password for \(site)" : "Copy password for \(site)")
                                     }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel(copiedSite == site ? "Copied \(site)" : "Copy password for \(site)")
                                 }
                             }
+                            .padding(.vertical, 4)
                         }
                     }
                     .padding(.top, 8)
@@ -166,14 +178,25 @@ struct RecipeDetailView: View {
         !recipe.usesSecretCode || !secretCode.isEmpty
     }
 
-    private func copyPassword(for site: String, recipe: Recipe) {
-        let input = recipe.siteHint.siteInput(for: site)
-        let cooked = RecipeEngine.cook(
+    private func cookedPassword(for site: String, recipe: Recipe) -> CookResult {
+        RecipeEngine.cook(
             recipe: recipe,
-            siteName: input,
+            siteName: recipe.siteHint.siteInput(for: site),
             secretCode: secretCode,
             layout: store.settings.keyboardLayout
         )
+    }
+
+    private func displayedPassword(for site: String, recipe: Recipe) -> String {
+        let cooked = cookedPassword(for: site, recipe: recipe)
+        guard store.settings.blurSecretCode, cooked.needsSecret else { return cooked.password }
+        return cooked.pieces.map { piece in
+            piece.isSecret ? String(repeating: "•", count: piece.text.count) : piece.text
+        }.joined()
+    }
+
+    private func copyPassword(for site: String, recipe: Recipe) {
+        let cooked = cookedPassword(for: site, recipe: recipe)
         guard !cooked.password.isEmpty, !cooked.secretMissing else { return }
         UIPasteboard.general.string = cooked.password
         copiedSite = site
