@@ -102,9 +102,10 @@ struct RecipeDetailView: View {
     }
 
     private func savedNames(_ recipe: Recipe) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 4) {
             Text("Passwords")
                 .noteHeading()
+                .padding(.bottom, 4)
             ForEach(recipe.sites, id: \.self) { site in
                 savedNameRow(site, recipe: recipe)
             }
@@ -142,21 +143,17 @@ struct RecipeDetailView: View {
 
     private func savedNameRow(_ site: String, recipe: Recipe) -> some View {
         let cooked = cookedPassword(for: site, recipe: recipe)
-        return VStack(alignment: .trailing, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(site)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Theme.ink)
-                Spacer(minLength: 8)
-                if !secretMissing(recipe) {
-                    passwordText(cooked)
-                }
-            }
-            .frame(minHeight: 28)
+        return HStack(alignment: .center, spacing: 12) {
+            Text(site)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.ink)
+            Spacer(minLength: 8)
             if !secretMissing(recipe) {
+                passwordText(cooked)
                 copyControl(cooked: cooked, copyID: site, copyName: site)
             }
         }
+        .frame(minHeight: 44)
         .accessibilityElement(children: .contain)
     }
 
@@ -171,16 +168,15 @@ struct RecipeDetailView: View {
                     .font(.body)
                     .foregroundStyle(Theme.pewter)
             } else {
-                VStack(alignment: .trailing, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text("Password")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(Theme.ink)
-                        Spacer(minLength: 8)
-                        passwordText(cooked)
-                    }
+                HStack(alignment: .center, spacing: 12) {
+                    Text("Password")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                    Spacer(minLength: 8)
+                    passwordText(cooked)
                     copyControl(cooked: cooked, copyID: copyID, copyName: copyName)
                 }
+                .frame(minHeight: 44)
             }
         }
     }
@@ -195,14 +191,16 @@ struct RecipeDetailView: View {
     }
 
     private func copyControl(cooked: CookResult, copyID: String, copyName: String) -> some View {
-        Button(copiedID == copyID ? "Copied" : "Copy password") {
+        Button {
             copyPassword(cooked, id: copyID)
+        } label: {
+            Image(systemName: copiedID == copyID ? "checkmark" : "doc.on.doc")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.ember)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Theme.ember)
         .buttonStyle(.plain)
-        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-        .contentShape(Rectangle())
         .disabled(cooked.password.isEmpty || cooked.secretMissing)
         .accessibilityLabel(copiedID == copyID ? "Copied password for \(copyName)" : "Copy password for \(copyName)")
     }
