@@ -12,6 +12,7 @@ struct RecipeEditorView: View {
     @State private var newSite = ""
     @State private var siteHint: SiteNameHint = .serviceName
     @State private var customSiteHint = ""
+    @State private var secretHint = ""
     @State private var steps: [RecipeStep] = []
     @State private var siteName = "facebook"
     @State private var secretCode = ""
@@ -28,7 +29,8 @@ struct RecipeEditorView: View {
             createdAt: recipe?.createdAt ?? Date(),
             sites: sites,
             siteHint: siteHint,
-            customSiteHint: customSiteHint
+            customSiteHint: customSiteHint,
+            secretHint: secretHint
         )
     }
 
@@ -116,6 +118,14 @@ struct RecipeEditorView: View {
                 .accessibilityLabel("Try another name")
             }
             SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
+            if draft.usesSecretCode {
+                TextField("Secret code hint", text: $secretHint)
+                    .textInputAutocapitalization(.sentences)
+                    .accessibilityLabel("Secret code hint")
+                Text("The hint is saved with the recipe. Do not type the secret code here.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.graphite)
+            }
             Text(draft.hintText)
                 .font(.body)
                 .foregroundStyle(Theme.graphite)
@@ -227,6 +237,7 @@ struct RecipeEditorView: View {
         sites = recipe.sites
         siteHint = recipe.siteHint
         customSiteHint = recipe.customSiteHint
+        secretHint = recipe.secretHint
         steps = recipe.steps
     }
 

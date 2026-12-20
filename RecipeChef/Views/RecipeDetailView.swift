@@ -63,6 +63,12 @@ struct RecipeDetailView: View {
                         .accessibilityLabel("Name")
                     if recipe.usesSecretCode {
                         SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
+                        if !recipe.secretHint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Text(recipe.secretHint)
+                                .font(.body)
+                                .foregroundStyle(Theme.graphite)
+                                .accessibilityLabel("Secret code hint, \(recipe.secretHint)")
+                        }
                     }
                 }
 

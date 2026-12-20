@@ -56,6 +56,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
     var sites: [String]
     var siteHint: SiteNameHint
     var customSiteHint: String
+    var secretHint: String
 
     init(
         id: UUID = UUID(),
@@ -65,7 +66,8 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
         createdAt: Date = Date(),
         sites: [String] = [],
         siteHint: SiteNameHint = .serviceName,
-        customSiteHint: String = ""
+        customSiteHint: String = "",
+        secretHint: String = ""
     ) {
         self.id = id
         self.name = name
@@ -75,6 +77,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
         self.sites = sites
         self.siteHint = siteHint
         self.customSiteHint = customSiteHint
+        self.secretHint = secretHint
     }
 
     var usesSecretCode: Bool {
@@ -99,6 +102,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
         sites = try container.decodeIfPresent([String].self, forKey: .sites) ?? []
         siteHint = try container.decodeIfPresent(SiteNameHint.self, forKey: .siteHint) ?? .serviceName
         customSiteHint = try container.decodeIfPresent(String.self, forKey: .customSiteHint) ?? ""
+        secretHint = try container.decodeIfPresent(String.self, forKey: .secretHint) ?? ""
     }
 
     func encode(to encoder: Encoder) throws {
@@ -111,10 +115,11 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
         try container.encode(sites, forKey: .sites)
         try container.encode(siteHint, forKey: .siteHint)
         try container.encode(customSiteHint, forKey: .customSiteHint)
+        try container.encode(secretHint, forKey: .secretHint)
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, note, steps, createdAt, sites, siteHint, customSiteHint
+        case id, name, note, steps, createdAt, sites, siteHint, customSiteHint, secretHint
     }
 }
 
