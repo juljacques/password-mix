@@ -132,11 +132,13 @@ struct RecipeEditorView: View {
             Text("Remember which services use this recipe.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            SectionLabel(text: "Hint")
             Picker("Hint", selection: $siteHint) {
                 ForEach(SiteNameHint.allCases) { hint in
                     Text(hint.title).tag(hint)
                 }
             }
+            .labelsHidden()
             if siteHint == .custom {
                 TextField("Your hint, such as first 5 letters", text: $customSiteHint)
                     .textFieldStyle(.roundedBorder)
