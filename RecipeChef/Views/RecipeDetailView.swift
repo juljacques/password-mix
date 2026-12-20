@@ -8,6 +8,7 @@ struct RecipeDetailView: View {
     @State private var secretCode = ""
     @State private var showReport = false
     @State private var editing = false
+    @State private var copiedSite: String?
 
     private var recipe: Recipe? {
         store.recipes.first { $0.id == recipeID }
@@ -98,22 +99,37 @@ struct RecipeDetailView: View {
                         Text("Names")
                             .noteHeading()
                         ForEach(recipe.sites, id: \.self) { site in
-                            Button {
-                                siteName = recipe.siteHint.siteInput(for: site)
-                            } label: {
-                                HStack {
-                                    Text(site)
-                                        .font(.body)
-                                        .foregroundStyle(Theme.ink)
-                                    Spacer()
-                                    Text(recipe.siteHint.siteInput(for: site))
-                                        .font(.body.monospaced())
-                                        .foregroundStyle(Theme.graphite)
+                            HStack {
+                                Button {
+                                    siteName = recipe.siteHint.siteInput(for: site)
+                                } label: {
+                                    HStack {
+                                        Text(site)
+                                            .font(.body)
+                                            .foregroundStyle(Theme.ink)
+                                        Spacer()
+                                        Text(recipe.siteHint.siteInput(for: site))
+                                            .font(.body.monospaced())
+                                            .foregroundStyle(Theme.graphite)
+                                    }
+                                    .frame(minHeight: 44)
                                 }
-                                .frame(minHeight: 44)
+                                .buttonStyle(.plain)
+                                .accessibilityHint("Fills the name using this recipe’s hint")
+
+                                if canCopy(recipe) {
+                                    Button {
+                                        copyPassword(for: site, recipe: recipe)
+                                    } label: {
+                                        Image(systemName: copiedSite == site ? "checkmark" : "doc.on.doc")
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(Theme.ember)
+                                            .frame(width: 44, height: 44)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(copiedSite == site ? "Copied \(site)" : "Copy password for \(site)")
+                                }
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityHint("Fills the name using this recipe’s hint")
                         }
                     }
                     .padding(.top, 8)
@@ -143,6 +159,26 @@ struct RecipeDetailView: View {
         }
         .sheet(isPresented: $showReport) {
             StrengthReportView(siteName: siteName, report: report, secretMissing: result.secretMissing)
+        }
+    }
+
+    private func canCopy(_ recipe: Recipe) -> Bool {
+        !recipe.usesSecretCode || !secretCode.isEmpty
+    }
+
+    private func copyPassword(for site: String, recipe: Recipe) {
+        let input = recipe.siteHint.siteInput(for: site)
+        let cooked = RecipeEngine.cook(
+            recipe: recipe,
+            siteName: input,
+            secretCode: secretCode,
+            layout: store.settings.keyboardLayout
+        )
+        guard !cooked.password.isEmpty, !cooked.secretMissing else { return }
+        UIPasteboard.general.string = cooked.password
+        copiedSite = site
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+            if copiedSite == site { copiedSite = nil }
         }
     }
 
