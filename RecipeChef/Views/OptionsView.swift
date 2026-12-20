@@ -101,7 +101,7 @@ struct OptionsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("Options")
+            .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

@@ -12,6 +12,8 @@ struct RecipeDetailView: View {
     @State private var copied = false
     @State private var revealed = false
     @State private var justSaved = false
+    @State private var secretRevealed = false
+    @State private var swipedTitle: String?
 
     private var recipe: Recipe? {
         store.recipes.first { $0.id == recipeID }
@@ -35,16 +37,11 @@ struct RecipeDetailView: View {
     private func content(_ recipe: Recipe) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(recipe.createdAt.formatted(date: .long, time: .omitted))
+                Text("Last saved \(recipe.updatedAt.formatted(date: .long, time: .shortened))")
                     .font(.footnote)
                     .foregroundStyle(Theme.pewter)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.bottom, 16)
-
-                if recipe.usesSecretCode {
-                    sectionLine
-                    secretSection(recipe)
-                }
 
                 sectionLine
                 titlesSection(recipe)
@@ -89,21 +86,6 @@ struct RecipeDetailView: View {
             .accessibilityHidden(true)
     }
 
-    private func secretSection(_ recipe: Recipe) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Secret code")
-                .noteHeading()
-            SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
-                .font(.title3)
-            if !recipe.secretHint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(recipe.secretHint)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.graphite)
-                    .accessibilityLabel("Secret code hint, \(recipe.secretHint)")
-            }
-        }
-    }
-
     private func titlesSection(_ recipe: Recipe) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Titles")
@@ -115,24 +97,14 @@ struct RecipeDetailView: View {
                     .foregroundStyle(Theme.graphite)
             } else {
                 ForEach(recipe.sites, id: \.self) { site in
-                    Button {
-                        useTitle(site)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Text(site)
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(Theme.ink)
-                            Spacer(minLength: 8)
-                            Image(systemName: "arrow.down.circle.fill")
-                                .font(.title3)
-                                .foregroundStyle(Theme.generatorBlue)
-                                .frame(width: 44, height: 44)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(site)
-                    .accessibilityHint("Fills the password generator with this title")
+                    SwipeToDeleteRow(
+                        title: site,
+                        isOpen: swipedTitle == site,
+                        onOpen: { swipedTitle = site },
+                        onClose: { if swipedTitle == site { swipedTitle = nil } },
+                        onUse: { useTitle(site) },
+                        onDelete: { deleteTitle(site, from: recipe) }
+                    )
                 }
             }
         }
@@ -166,9 +138,15 @@ struct RecipeDetailView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.78))
 
-            Text(recipe.hintText)
-                .font(.footnote)
-                .foregroundStyle(.white.opacity(0.72))
+            if recipe.usesSecretCode {
+                generatorSecretField
+                if !recipe.secretHint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(recipe.secretHint)
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.72))
+                        .accessibilityLabel("Secret code hint, \(recipe.secretHint)")
+                }
+            }
 
             TextField("Title", text: $titleText, prompt: Text("Title").foregroundStyle(.white.opacity(0.62)))
                 .textInputAutocapitalization(.never)
@@ -192,7 +170,7 @@ struct RecipeDetailView: View {
                     .accessibilityHint("Adds this title to the recipe. The secret code is not saved.")
                 }
                 Spacer(minLength: 8)
-                if store.settings.blurSecretCode && cooked.needsSecret && !secretCode.isEmpty {
+                if store.settings.blurSecretCode && cooked.needsSecret && !secretCode.isEmpty && !titleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Button(revealed ? "Hide" : "Show") { revealed.toggle() }
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
@@ -224,6 +202,35 @@ struct RecipeDetailView: View {
         }
         .padding(16)
         .background(Theme.generatorBlue, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+    }
+
+    private var generatorSecretField: some View {
+        HStack {
+            ZStack(alignment: .leading) {
+                TextField("Type your secret code", text: $secretCode, prompt: Text("Type your secret code").foregroundStyle(.white.opacity(0.62)))
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .textContentType(.none)
+                    .keyboardType(.asciiCapable)
+                    .font(.title3)
+                    .foregroundStyle(store.settings.blurSecretCode && !secretRevealed ? Color.clear : Color.white)
+                    .tint(.white)
+                    .accessibilityLabel("Secret code")
+                    .accessibilityValue(store.settings.blurSecretCode && !secretRevealed ? "Hidden" : secretCode)
+                if store.settings.blurSecretCode && !secretRevealed && !secretCode.isEmpty {
+                    Text(String(repeating: "•", count: secretCode.count))
+                        .font(.title3)
+                        .foregroundStyle(.white)
+                        .accessibilityHidden(true)
+                }
+            }
+            if store.settings.blurSecretCode {
+                Button(secretRevealed ? "Hide" : "Show") { secretRevealed.toggle() }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(minWidth: 52, minHeight: 44)
+            }
+        }
     }
 
     private func passwordLine(_ cooked: CookResult, recipe: Recipe) -> some View {
@@ -268,6 +275,16 @@ struct RecipeDetailView: View {
         updated.sites.append(title)
         store.upsert(updated)
         justSaved = true
+    }
+
+    private func deleteTitle(_ title: String, from recipe: Recipe) {
+        var updated = recipe
+        updated.sites.removeAll { $0 == title }
+        store.upsert(updated)
+        swipedTitle = nil
+        if titleText == title {
+            titleText = ""
+        }
     }
 
     private func generatorInput(_ recipe: Recipe) -> String {
@@ -316,5 +333,78 @@ struct RecipeDetailView: View {
                 copied = false
             }
         }
+    }
+}
+
+private struct SwipeToDeleteRow: View {
+    let title: String
+    let isOpen: Bool
+    var onOpen: () -> Void
+    var onClose: () -> Void
+    var onUse: () -> Void
+    var onDelete: () -> Void
+
+    @State private var dragOffset: CGFloat = 0
+
+    private var offset: CGFloat {
+        if isOpen { return -80 }
+        return min(0, dragOffset)
+    }
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            Button(role: .destructive, action: onDelete) {
+                Text("Delete")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 80, height: 44)
+                    .background(Color.red)
+            }
+            .opacity(offset < -12 ? 1 : 0)
+            .accessibilityLabel("Delete \(title)")
+
+            HStack(spacing: 12) {
+                Text(title)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(Theme.generatorBlue)
+                    .frame(width: 44, height: 44)
+            }
+            .padding(.leading, 0)
+            .background(Theme.paper)
+            .contentShape(Rectangle())
+            .offset(x: offset)
+            .onTapGesture {
+                if isOpen {
+                    onClose()
+                } else {
+                    onUse()
+                }
+            }
+            .gesture(
+                DragGesture(minimumDistance: 16)
+                    .onChanged { value in
+                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                        dragOffset = value.translation.width
+                        if value.translation.width < -24 { onOpen() }
+                    }
+                    .onEnded { value in
+                        dragOffset = 0
+                        if value.translation.width < -40 || isOpen && value.translation.width < 20 {
+                            onOpen()
+                        } else {
+                            onClose()
+                        }
+                    }
+            )
+            .accessibilityLabel(title)
+            .accessibilityHint("Fills the password generator with this title")
+            .accessibilityAction(named: "Delete") { onDelete() }
+        }
+        .frame(minHeight: 44)
+        .clipped()
     }
 }

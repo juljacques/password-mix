@@ -53,6 +53,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
     var note: String
     var steps: [RecipeStep]
     var createdAt: Date
+    var updatedAt: Date
     var sites: [String]
     var siteHint: SiteNameHint
     var customSiteHint: String
@@ -64,6 +65,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
         note: String = "",
         steps: [RecipeStep],
         createdAt: Date = Date(),
+        updatedAt: Date? = nil,
         sites: [String] = [],
         siteHint: SiteNameHint = .serviceName,
         customSiteHint: String = "",
@@ -74,6 +76,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
         self.note = note
         self.steps = steps
         self.createdAt = createdAt
+        self.updatedAt = updatedAt ?? createdAt
         self.sites = sites
         self.siteHint = siteHint
         self.customSiteHint = customSiteHint
@@ -99,6 +102,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
         note = try container.decodeIfPresent(String.self, forKey: .note) ?? ""
         steps = try container.decode([RecipeStep].self, forKey: .steps)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? createdAt
         sites = try container.decodeIfPresent([String].self, forKey: .sites) ?? []
         siteHint = try container.decodeIfPresent(SiteNameHint.self, forKey: .siteHint) ?? .serviceName
         customSiteHint = try container.decodeIfPresent(String.self, forKey: .customSiteHint) ?? ""
@@ -112,6 +116,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
         try container.encode(note, forKey: .note)
         try container.encode(steps, forKey: .steps)
         try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(updatedAt, forKey: .updatedAt)
         try container.encode(sites, forKey: .sites)
         try container.encode(siteHint, forKey: .siteHint)
         try container.encode(customSiteHint, forKey: .customSiteHint)
@@ -119,7 +124,7 @@ struct Recipe: Identifiable, Codable, Equatable, Hashable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, note, steps, createdAt, sites, siteHint, customSiteHint, secretHint
+        case id, name, note, steps, createdAt, updatedAt, sites, siteHint, customSiteHint, secretHint
     }
 }
 

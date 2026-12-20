@@ -81,10 +81,12 @@ final class RecipeStore: ObservableObject {
     }
 
     func upsert(_ recipe: Recipe) {
-        if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
-            recipes[index] = recipe
+        var saved = recipe
+        saved.updatedAt = Date()
+        if let index = recipes.firstIndex(where: { $0.id == saved.id }) {
+            recipes[index] = saved
         } else {
-            recipes.insert(recipe, at: 0)
+            recipes.insert(saved, at: 0)
         }
         persistRecipes()
     }

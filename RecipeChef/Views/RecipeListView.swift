@@ -41,10 +41,10 @@ struct RecipeListView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Options", systemImage: "slider.horizontal.3") {
+                    Button("Settings", systemImage: "gearshape") {
                         showOptions = true
                     }
-                    .accessibilityLabel("Options")
+                    .accessibilityLabel("Settings")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("New recipe", systemImage: "plus") {
@@ -90,18 +90,9 @@ struct RecipeRow: View {
             Text(recipe.name)
                 .font(.headline)
                 .foregroundStyle(Theme.ink)
-            Text(recipe.createdAt.formatted(date: .abbreviated, time: .omitted))
+            Text("Last saved \(recipe.updatedAt.formatted(date: .abbreviated, time: .shortened))")
                 .font(.subheadline)
                 .foregroundStyle(Theme.pewter)
-            Text(recipe.siteHint.title)
-                .font(.subheadline)
-                .foregroundStyle(Theme.graphite)
-            if !recipe.sites.isEmpty {
-                Text(recipe.sites.joined(separator: ", "))
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.graphite)
-                    .lineLimit(2)
-            }
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
