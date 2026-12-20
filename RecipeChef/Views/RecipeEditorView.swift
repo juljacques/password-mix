@@ -42,21 +42,23 @@ struct RecipeEditorView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 22) {
                 fields
-                memoryCard
                 stepsCard
                 Button {
                     showBuilder = true
                 } label: {
                     Label("Add step", systemImage: "plus")
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.ember)
 
-                TextField("Add a note", text: $note, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                TextField("Note", text: $note, axis: .vertical)
+                    .font(.body)
                     .accessibilityLabel("Note")
+
+                memoryCard
             }
             .padding(20)
             .padding(.bottom, 280)
@@ -68,11 +70,11 @@ struct RecipeEditorView: View {
             .padding(.horizontal, 16)
             .padding(.top, 10)
             .padding(.bottom, 8)
-            .background(Theme.fog)
+            .background(Theme.paper)
         }
         .recipeScreen()
-        .navigationTitle(recipe == nil ? "New Recipe" : "Edit Recipe")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(recipe == nil ? "New Recipe" : (name.isEmpty ? "Recipe" : name))
+        .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") { showName = true }
@@ -97,8 +99,7 @@ struct RecipeEditorView: View {
     }
 
     private var fields: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "Try it")
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 TextField("facebook", text: $siteName)
                     .textInputAutocapitalization(.never)
@@ -116,23 +117,23 @@ struct RecipeEditorView: View {
             }
             SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
             Text(draft.hintText)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(.body)
+                .foregroundStyle(Theme.graphite)
             Text("The secret code is used now and never stored.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.graphite)
         }
-        .padding(16)
-        .cardSurface()
     }
 
     private var memoryCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "Names")
-            Text("Remember which names use this recipe.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            SectionLabel(text: "Hint")
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Names")
+                .noteHeading()
+            Text("Names that use this recipe.")
+                .font(.body)
+                .foregroundStyle(Theme.graphite)
+            Text("Hint")
+                .noteHeading()
             Picker("Hint", selection: $siteHint) {
                 ForEach(SiteNameHint.allCases) { hint in
                     Text(hint.title).tag(hint)
@@ -141,7 +142,6 @@ struct RecipeEditorView: View {
             .labelsHidden()
             if siteHint == .custom {
                 TextField("Your hint, such as first 5 letters", text: $customSiteHint)
-                    .textFieldStyle(.roundedBorder)
             }
             ForEach(Array(sites.enumerated()), id: \.offset) { index, site in
                 HStack {
@@ -165,9 +165,7 @@ struct RecipeEditorView: View {
                     .frame(minHeight: 44)
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
 
     private func addSite() {
@@ -180,11 +178,11 @@ struct RecipeEditorView: View {
     }
 
     private var stepsCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "Steps")
+        VStack(alignment: .leading, spacing: 14) {
             if steps.isEmpty {
                 Text("Add a step. The sentence is the instruction you will follow later.")
-                    .foregroundStyle(.secondary)
+                    .font(.body)
+                    .foregroundStyle(Theme.graphite)
             }
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .top, spacing: 10) {
@@ -194,9 +192,10 @@ struct RecipeEditorView: View {
                         .frame(width: 20, alignment: .leading)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(step.sentence)
+                            .font(.body)
                         if index < result.pieces.count, !result.pieces[index].text.isEmpty {
                             Text(piecePreview(result.pieces[index]))
-                                .font(.subheadline.monospaced())
+                                .font(.body.monospaced())
                                 .foregroundStyle(Theme.ink)
                         }
                     }
@@ -211,9 +210,7 @@ struct RecipeEditorView: View {
                 }
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
 
     private func piecePreview(_ piece: PasswordPiece) -> String {

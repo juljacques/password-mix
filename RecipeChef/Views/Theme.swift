@@ -104,15 +104,16 @@ final class AppearanceView: UIView {
 
 extension View {
     func recipeScreen() -> some View {
-        background(Theme.fog)
+        background(Theme.paper)
     }
 
     func cardSurface() -> some View {
-        background(Theme.paper, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                    .stroke(Theme.mist, lineWidth: 1)
-            )
+        background(Theme.paper)
+    }
+
+    func noteHeading() -> some View {
+        font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.graphite)
     }
 
     func mixTitle() -> some View {

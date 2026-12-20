@@ -30,7 +30,7 @@ struct RecipeListView: View {
                                 .foregroundStyle(Theme.graphite)
                         }
                     }
-                    .listStyle(.insetGrouped)
+                    .listStyle(.plain)
                     .scrollContentBackground(.hidden)
                     .recipeScreen()
                 }
@@ -59,7 +59,7 @@ struct RecipeListView: View {
             .navigationDestination(isPresented: $composing) {
                 RecipeEditorView(recipe: nil)
             }
-            .background(Theme.fog)
+            .background(Theme.paper)
         }
     }
 
@@ -86,27 +86,24 @@ struct RecipeRow: View {
     let recipe: Recipe
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "text.book.closed")
-                .font(.body.weight(.semibold))
+        VStack(alignment: .leading, spacing: 3) {
+            Text(recipe.name)
+                .font(.headline)
                 .foregroundStyle(Theme.ink)
-                .frame(width: 28, height: 28)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(recipe.name)
-                    .font(.headline)
-                Text(recipe.siteHint.title)
+            Text(recipe.createdAt.formatted(date: .abbreviated, time: .omitted))
+                .font(.subheadline)
+                .foregroundStyle(Theme.pewter)
+            Text(recipe.siteHint.title)
+                .font(.subheadline)
+                .foregroundStyle(Theme.graphite)
+            if !recipe.sites.isEmpty {
+                Text(recipe.sites.joined(separator: ", "))
                     .font(.subheadline)
                     .foregroundStyle(Theme.graphite)
-                if !recipe.sites.isEmpty {
-                    Text(recipe.sites.joined(separator: "  ·  "))
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.graphite)
-                        .lineLimit(2)
-                }
+                    .lineLimit(2)
             }
-            .padding(.vertical, 4)
         }
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 }

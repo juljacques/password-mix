@@ -43,80 +43,80 @@ struct RecipeDetailView: View {
         )
 
         return ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                RecipeCard {
-                    VStack(alignment: .leading, spacing: 8) {
-                        SectionLabel(text: "Hint")
-                        Text(recipe.hintText)
+            VStack(alignment: .leading, spacing: 22) {
+                Text(recipe.createdAt.formatted(date: .long, time: .omitted))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.pewter)
+                    .frame(maxWidth: .infinity, alignment: .center)
+
+                Text(recipe.hintText)
+                    .font(.body)
+                    .foregroundStyle(Theme.graphite)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    TextField("Name", text: $siteName)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .textContentType(nil)
+                        .font(.title3)
+                        .accessibilityLabel("Name")
+                    if recipe.usesSecretCode {
+                        SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("\(index + 1). \(step.sentence)")
+                                .font(.body)
+                                .foregroundStyle(Theme.ink)
+                            if !siteName.isEmpty, index < result.pieces.count {
+                                Text(preview(result.pieces[index]))
+                                    .font(.body.monospaced())
+                                    .foregroundStyle(Theme.ink)
+                            }
+                        }
+                    }
+                    if !recipe.note.isEmpty {
+                        Text(recipe.note)
                             .font(.body)
+                            .foregroundStyle(Theme.graphite)
+                            .padding(.top, 4)
                     }
                 }
 
                 if !recipe.sites.isEmpty {
-                    RecipeCard {
-                        VStack(alignment: .leading, spacing: 4) {
-                            SectionLabel(text: "Names")
-                            ForEach(recipe.sites, id: \.self) { site in
-                                Button {
-                                    siteName = recipe.siteHint.siteInput(for: site)
-                                } label: {
-                                    HStack {
-                                        Text(site)
-                                            .font(.body.weight(.medium))
-                                            .foregroundStyle(Theme.ink)
-                                        Spacer()
-                                        Text(recipe.siteHint.siteInput(for: site))
-                                            .font(.subheadline.monospaced())
-                                            .foregroundStyle(Theme.graphite)
-                                    }
-                                    .frame(minHeight: 44)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityHint("Fills the name using this recipe’s hint")
-                            }
-                        }
-                    }
-                }
-
-                RecipeCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        SectionLabel(text: "Rebuild")
-                        TextField("Name", text: $siteName)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .textContentType(nil)
-                            .font(.title3)
-                            .accessibilityLabel("Name")
-                        if recipe.usesSecretCode {
-                            SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
-                        }
-                    }
-                }
-
-                RecipeCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        SectionLabel(text: "Steps")
-                        ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("\(index + 1). \(step.sentence)")
-                                if !siteName.isEmpty, index < result.pieces.count {
-                                    Text(preview(result.pieces[index]))
-                                        .font(.body.monospaced())
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Names")
+                            .noteHeading()
+                        ForEach(recipe.sites, id: \.self) { site in
+                            Button {
+                                siteName = recipe.siteHint.siteInput(for: site)
+                            } label: {
+                                HStack {
+                                    Text(site)
+                                        .font(.body)
                                         .foregroundStyle(Theme.ink)
+                                    Spacer()
+                                    Text(recipe.siteHint.siteInput(for: site))
+                                        .font(.body.monospaced())
+                                        .foregroundStyle(Theme.graphite)
                                 }
+                                .frame(minHeight: 44)
                             }
-                            .padding(.vertical, 4)
-                        }
-                        if !recipe.note.isEmpty {
-                            Text(recipe.note)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Fills the name using this recipe’s hint")
                         }
                     }
+                    .padding(.top, 8)
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
             .padding(.bottom, 280)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             PasswordPlate(result: result, report: report, blurSecret: store.settings.blurSecretCode) {
@@ -125,11 +125,11 @@ struct RecipeDetailView: View {
             .padding(.horizontal, 16)
             .padding(.top, 10)
             .padding(.bottom, 8)
-            .background(Theme.fog)
+            .background(Theme.paper)
         }
         .recipeScreen()
         .navigationTitle(recipe.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit") { editing = true }
