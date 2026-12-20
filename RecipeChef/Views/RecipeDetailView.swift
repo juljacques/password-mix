@@ -41,7 +41,7 @@ struct RecipeDetailView: View {
                 Text("Last saved \(recipe.updatedAt.formatted(date: .long, time: .shortened))")
                     .font(.footnote)
                     .foregroundStyle(Theme.pewter)
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 16)
 
                 sectionLine
@@ -50,7 +50,7 @@ struct RecipeDetailView: View {
                 sectionLine
                 recipeSection(recipe)
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,7 +97,7 @@ struct RecipeDetailView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.graphite)
             } else {
-                ForEach(recipe.sites, id: \.self) { site in
+                ForEach(Array(recipe.sites.enumerated()), id: \.element) { index, site in
                     SwipeToDeleteRow(
                         title: site,
                         isOpen: swipedTitle == site,
@@ -106,6 +106,12 @@ struct RecipeDetailView: View {
                         onUse: { useTitle(site) },
                         onDelete: { deleteTitle(site, from: recipe) }
                     )
+                    if index < recipe.sites.count - 1 {
+                        Rectangle()
+                            .fill(Theme.mist)
+                            .frame(height: 1)
+                            .accessibilityHidden(true)
+                    }
                 }
             }
         }
