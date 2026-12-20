@@ -13,7 +13,7 @@ struct LockView: View {
                 .font(.largeTitle)
                 .foregroundStyle(Color("AccentColor"))
                 .accessibilityHidden(true)
-            Text("Recipe Chef")
+            Text("Password Mix")
                 .font(.system(.title, design: .serif).weight(.semibold))
             Text("Enter your passcode")
                 .foregroundStyle(.secondary)

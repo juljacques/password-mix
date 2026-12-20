@@ -24,7 +24,7 @@ struct RecipeListView: View {
                                 }
                             }
                         } footer: {
-                            Text("Each recipe rebuilds a password from the site name. Passwords are not stored.")
+                            Text("Each recipe rebuilds a password from the name. Passwords are not stored.")
                         }
                     }
                     .listStyle(.insetGrouped)
@@ -60,9 +60,9 @@ struct RecipeListView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer()
-            Text("Recipe Chef")
+            Text("Password Mix")
                 .font(.system(.largeTitle, design: .serif).weight(.semibold))
-            Text("Write one recipe. Use it to rebuild a different password for each site.")
+            Text("Write one recipe. Use it to rebuild a different password for each name.")
                 .font(.body)
                 .foregroundStyle(.secondary)
             Button("Write a recipe") { composing = true }

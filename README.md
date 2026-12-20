@@ -1,6 +1,6 @@
-# Recipe Chef
+# Password Mix
 
-An iPhone app for rebuilding passwords from recipes. A recipe is a list of steps. The same recipe turns each site name into a different password. Passwords and secret codes are never saved.
+An iPhone app for rebuilding passwords from recipes. A recipe is a list of steps. The same recipe turns each name into a different password. Passwords and secret codes are never saved.
 
 This is an independent app inspired by the recipe method from the 2015 iPhone app Password Chef. It does not use the network and does not store anything in the cloud.
 

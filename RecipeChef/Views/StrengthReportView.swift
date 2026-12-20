@@ -9,7 +9,7 @@ struct StrengthReportView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("This site") {
+                Section("This name") {
                     if secretMissing {
                         Text("Enter the secret code to score this recipe.")
                             .foregroundStyle(.secondary)
@@ -21,12 +21,12 @@ struct StrengthReportView: View {
                         checkRow("At least 8 characters", report.current.longEnough)
                     }
                 }
-                Section("100-site test") {
+                Section("100-name test") {
                     LabeledContent("Average", value: String(format: "%.2f / 4", report.average))
-                    LabeledContent("Sites tested", value: "\(report.tested)")
+                    LabeledContent("Names tested", value: "\(report.tested)")
                     Text(report.approved
-                         ? "Every tested site name meets the common requirements."
-                         : "Add steps until every tested site name meets the common requirements.")
+                         ? "Every tested name meets the common requirements."
+                         : "Add steps until every tested name meets the common requirements.")
                         .foregroundStyle(.secondary)
                 }
             }

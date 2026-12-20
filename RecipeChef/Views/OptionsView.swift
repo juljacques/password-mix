@@ -86,7 +86,7 @@ struct OptionsView: View {
                 }
 
                 Section("About") {
-                    Text("Recipe Chef rebuilds a password from a recipe and a site name. It does not store passwords, and it does not use the network.")
+                    Text("Password Mix rebuilds a password from a recipe and a name. It does not store passwords, and it does not use the network.")
                     Text("Inspired by the recipe method from the 2015 iPhone app Password Chef. This is an independent app.")
                         .foregroundStyle(.secondary)
                 }

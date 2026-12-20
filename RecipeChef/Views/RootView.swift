@@ -25,10 +25,10 @@ struct IntroView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 20) {
                 Spacer()
-                Text("Recipe Chef")
+                Text("Password Mix")
                     .font(.system(.largeTitle, design: .serif).weight(.semibold))
                 SectionLabel(text: "On this iPhone")
-                Text("Write a recipe once. Use the letters in each site name to rebuild a different password, without saving the password itself.")
+                Text("Write a recipe once. Use the letters in each name to rebuild a different password, without saving the password itself.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

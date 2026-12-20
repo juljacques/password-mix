@@ -56,13 +56,13 @@ struct PasswordPlate: View {
             .foregroundStyle(.white)
 
             Button(action: onReport) {
-                Text("100-site report  \(String(format: "%.2f", report.average)) / 4")
+                Text("100-name report  \(String(format: "%.2f", report.average)) / 4")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.78))
                     .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Strength report, 100-site average \(String(format: "%.2f", report.average)) out of 4")
+            .accessibilityLabel("Strength report, 100-name average \(String(format: "%.2f", report.average)) out of 4")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)

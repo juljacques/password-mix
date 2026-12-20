@@ -55,7 +55,7 @@ struct RecipeDetailView: View {
                 if !recipe.sites.isEmpty {
                     RecipeCard {
                         VStack(alignment: .leading, spacing: 4) {
-                            SectionLabel(text: "Sites")
+                            SectionLabel(text: "Names")
                             ForEach(recipe.sites, id: \.self) { site in
                                 Button {
                                     siteName = recipe.siteHint.siteInput(for: site)
@@ -71,7 +71,7 @@ struct RecipeDetailView: View {
                                     }
                                     .frame(minHeight: 44)
                                 }
-                                .accessibilityHint("Fills the site name using this recipe’s hint")
+                                .accessibilityHint("Fills the name using this recipe’s hint")
                             }
                         }
                     }
@@ -80,12 +80,12 @@ struct RecipeDetailView: View {
                 RecipeCard {
                     VStack(alignment: .leading, spacing: 12) {
                         SectionLabel(text: "Rebuild")
-                        TextField("Site name", text: $siteName)
+                        TextField("Name", text: $siteName)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .textContentType(nil)
                             .font(.title3)
-                            .accessibilityLabel("Site name")
+                            .accessibilityLabel("Name")
                         if recipe.usesSecretCode {
                             SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
                         }

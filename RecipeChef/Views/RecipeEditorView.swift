@@ -105,14 +105,14 @@ struct RecipeEditorView: View {
                     .autocorrectionDisabled()
                     .textContentType(nil)
                     .font(.title3)
-                    .accessibilityLabel("Site name")
+                    .accessibilityLabel("Name")
                 Button {
                     siteName = RecipeEngine.popularSites.randomElement() ?? "facebook"
                 } label: {
                     Image(systemName: "shuffle")
                         .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel("Try another site name")
+                .accessibilityLabel("Try another name")
             }
             SecureToggleField(title: "Secret code", text: $secretCode, blurred: store.settings.blurSecretCode)
             Text(draft.hintText)
@@ -128,8 +128,8 @@ struct RecipeEditorView: View {
 
     private var memoryCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(text: "Sites")
-            Text("Remember which services use this recipe.")
+            SectionLabel(text: "Names")
+            Text("Remember which names use this recipe.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             SectionLabel(text: "Hint")
@@ -159,7 +159,7 @@ struct RecipeEditorView: View {
             HStack {
                 TextField("RBC, Facebook, Google", text: $newSite)
                     .textInputAutocapitalization(.words)
-                    .accessibilityLabel("Site to remember")
+                    .accessibilityLabel("Name to remember")
                 Button("Add") { addSite() }
                     .disabled(newSite.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .frame(minHeight: 44)

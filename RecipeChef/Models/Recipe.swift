@@ -10,18 +10,18 @@ enum SiteNameHint: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .serviceName: return "Name of service"
-        case .serviceURL: return "URL of service"
-        case .firstFiveLetters: return "First 5 letters of service"
+        case .serviceName: return "The name"
+        case .serviceURL: return "The address"
+        case .firstFiveLetters: return "First 5 letters"
         case .custom: return "Custom hint"
         }
     }
 
     var prompt: String {
         switch self {
-        case .serviceName: return "Type the name of the service, such as facebook or rbc."
-        case .serviceURL: return "Type the URL of the service, such as facebook.com."
-        case .firstFiveLetters: return "Type the first 5 letters of the service name."
+        case .serviceName: return "Type the name, such as facebook or rbc."
+        case .serviceURL: return "Type the address, such as facebook.com."
+        case .firstFiveLetters: return "Type the first 5 letters of the name."
         case .custom: return "Use the hint saved with this recipe."
         }
     }
@@ -179,7 +179,7 @@ struct FindStep: Codable, Equatable, Hashable {
 
         var label: String {
             switch self {
-            case .siteName: return "site name"
+            case .siteName: return "name"
             case .generatedPassword: return "generated password"
             }
         }

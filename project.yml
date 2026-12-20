@@ -19,7 +19,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.recipechef.RecipeChef
         PRODUCT_NAME: RecipeChef
-        INFOPLIST_KEY_CFBundleDisplayName: Recipe Chef
+        INFOPLIST_KEY_CFBundleDisplayName: Password Mix
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

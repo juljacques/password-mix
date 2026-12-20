@@ -273,7 +273,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RecipeChef/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Recipe Chef";
+				INFOPLIST_KEY_CFBundleDisplayName = "Password Mix";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -363,7 +363,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RecipeChef/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Recipe Chef";
+				INFOPLIST_KEY_CFBundleDisplayName = "Password Mix";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
