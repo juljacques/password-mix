@@ -153,12 +153,12 @@ struct RecipeDetailView: View {
                             .font(.footnote)
                             .foregroundStyle(.white.opacity(0.72))
                             .accessibilityLabel("Secret code hint, \(recipe.secretHint)")
-                        Button("Hide hint") { hintRevealed = false }
+                        Button("Hide secret code hint") { hintRevealed = false }
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.white)
                             .frame(minHeight: 32, alignment: .leading)
                     } else {
-                        Button("Show hint") { hintRevealed = true }
+                        Button("Show secret code hint") { hintRevealed = true }
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.white)
                             .frame(minHeight: 32, alignment: .leading)
